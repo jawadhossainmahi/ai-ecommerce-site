@@ -1,0 +1,134 @@
+[
+  {
+    "id": 22,
+    "branchId": 1,
+    "name": "Kamal Customer1",
+    "email": "customer1.dhk@demo.com",
+    "phone": "+8801700002442",
+    "addresses": [
+      "Dhaka Branch, House 22, Road 1"
+    ],
+    "createdAt": "2026-01-09T09:00:00.000Z"
+  },
+  {
+    "id": 23,
+    "branchId": 1,
+    "name": "Sabrina Customer2",
+    "email": "customer2.dhk@demo.com",
+    "phone": "+8801700002553",
+    "addresses": [
+      "Dhaka Branch, House 23, Road 2"
+    ],
+    "createdAt": "2026-01-12T09:00:00.000Z"
+  },
+  {
+    "id": 24,
+    "branchId": 1,
+    "name": "Arif Customer3",
+    "email": "customer3.dhk@demo.com",
+    "phone": "+8801700002664",
+    "addresses": [
+      "Dhaka Branch, House 24, Road 3"
+    ],
+    "createdAt": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": 25,
+    "branchId": 2,
+    "name": "Mim Customer1",
+    "email": "customer1.ctg@demo.com",
+    "phone": "+8801700002775",
+    "addresses": [
+      "Chittagong Branch, House 25, Road 1"
+    ],
+    "createdAt": "2026-01-09T09:00:00.000Z"
+  },
+  {
+    "id": 26,
+    "branchId": 2,
+    "name": "Shakil Customer2",
+    "email": "customer2.ctg@demo.com",
+    "phone": "+8801700002886",
+    "addresses": [
+      "Chittagong Branch, House 26, Road 2"
+    ],
+    "createdAt": "2026-01-12T09:00:00.000Z"
+  },
+  {
+    "id": 27,
+    "branchId": 2,
+    "name": "Farhana Customer3",
+    "email": "customer3.ctg@demo.com",
+    "phone": "+8801700002997",
+    "addresses": [
+      "Chittagong Branch, House 27, Road 3"
+    ],
+    "createdAt": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": 28,
+    "branchId": 3,
+    "name": "Arif Customer1",
+    "email": "customer1.khl@demo.com",
+    "phone": "+8801700003108",
+    "addresses": [
+      "Khulna Branch, House 28, Road 1"
+    ],
+    "createdAt": "2026-01-09T09:00:00.000Z"
+  },
+  {
+    "id": 29,
+    "branchId": 3,
+    "name": "Lamia Customer2",
+    "email": "customer2.khl@demo.com",
+    "phone": "+8801700003219",
+    "addresses": [
+      "Khulna Branch, House 29, Road 2"
+    ],
+    "createdAt": "2026-01-12T09:00:00.000Z"
+  },
+  {
+    "id": 30,
+    "branchId": 3,
+    "name": "Rafi Customer3",
+    "email": "customer3.khl@demo.com",
+    "phone": "+8801700003330",
+    "addresses": [
+      "Khulna Branch, House 30, Road 3"
+    ],
+    "createdAt": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "id": 31,
+    "branchId": 4,
+    "name": "Farhana Customer1",
+    "email": "customer1.syl@demo.com",
+    "phone": "+8801700003441",
+    "addresses": [
+      "Sylhet Branch, House 31, Road 1"
+    ],
+    "createdAt": "2026-01-09T09:00:00.000Z"
+  },
+  {
+    "id": 32,
+    "branchId": 4,
+    "name": "Imran Customer2",
+    "email": "customer2.syl@demo.com",
+    "phone": "+8801700003552",
+    "addresses": [
+      "Sylhet Branch, House 32, Road 2"
+    ],
+    "createdAt": "2026-01-12T09:00:00.000Z"
+  },
+  {
+    "id": 33,
+    "branchId": 4,
+    "name": "Priya Customer3",
+    "email": "customer3.syl@demo.com",
+    "phone": "+8801700003663",
+    "addresses": [
+      "Sylhet Branch, House 33, Road 3"
+    ],
+    "createdAt": "2026-01-15T09:00:00.000Z"
+  }
+]

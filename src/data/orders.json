@@ -1,0 +1,578 @@
+[
+  {
+    "id": 1,
+    "branchId": 1,
+    "customerId": 22,
+    "items": [
+      {
+        "productId": 1,
+        "name": "Nike Air Runner",
+        "price": 120,
+        "qty": 1
+      }
+    ],
+    "status": "Completed",
+    "total": 120,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-06-25T09:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "branchId": 1,
+    "customerId": 23,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Classic Leather Loafer",
+        "price": 85,
+        "qty": 2
+      },
+      {
+        "productId": 3,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 305,
+    "paymentMethod": "card",
+    "channel": "pos",
+    "createdAt": "2026-06-29T09:00:00.000Z"
+  },
+  {
+    "id": 3,
+    "branchId": 1,
+    "customerId": 24,
+    "items": [
+      {
+        "productId": 3,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      },
+      {
+        "productId": 4,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      },
+      {
+        "productId": 5,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      }
+    ],
+    "status": "Processing",
+    "total": 270,
+    "paymentMethod": "mobile_banking",
+    "channel": "online",
+    "createdAt": "2026-07-03T09:00:00.000Z"
+  },
+  {
+    "id": 4,
+    "branchId": 1,
+    "customerId": 22,
+    "items": [
+      {
+        "productId": 4,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      }
+    ],
+    "status": "Pending",
+    "total": 99,
+    "paymentMethod": "online",
+    "channel": "pos",
+    "createdAt": "2026-07-07T09:00:00.000Z"
+  },
+  {
+    "id": 5,
+    "branchId": 1,
+    "customerId": 23,
+    "items": [
+      {
+        "productId": 5,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      },
+      {
+        "productId": 6,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 162,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-07-11T09:00:00.000Z"
+  },
+  {
+    "id": 6,
+    "branchId": 1,
+    "customerId": 24,
+    "items": [
+      {
+        "productId": 6,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      },
+      {
+        "productId": 7,
+        "name": "Basmati Rice 5kg",
+        "price": 12,
+        "qty": 1
+      },
+      {
+        "productId": 8,
+        "name": "Organic Olive Oil 1L",
+        "price": 15,
+        "qty": 2
+      }
+    ],
+    "status": "Cancelled",
+    "total": 168,
+    "paymentMethod": "card",
+    "channel": "online",
+    "createdAt": "2026-07-15T09:00:00.000Z"
+  },
+  {
+    "id": 7,
+    "branchId": 2,
+    "customerId": 25,
+    "items": [
+      {
+        "productId": 9,
+        "name": "Nike Air Runner",
+        "price": 120,
+        "qty": 1
+      }
+    ],
+    "status": "Completed",
+    "total": 120,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-06-25T09:00:00.000Z"
+  },
+  {
+    "id": 8,
+    "branchId": 2,
+    "customerId": 26,
+    "items": [
+      {
+        "productId": 10,
+        "name": "Classic Leather Loafer",
+        "price": 85,
+        "qty": 2
+      },
+      {
+        "productId": 11,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 305,
+    "paymentMethod": "card",
+    "channel": "pos",
+    "createdAt": "2026-06-29T09:00:00.000Z"
+  },
+  {
+    "id": 9,
+    "branchId": 2,
+    "customerId": 27,
+    "items": [
+      {
+        "productId": 11,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      },
+      {
+        "productId": 12,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      },
+      {
+        "productId": 13,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      }
+    ],
+    "status": "Processing",
+    "total": 270,
+    "paymentMethod": "mobile_banking",
+    "channel": "online",
+    "createdAt": "2026-07-03T09:00:00.000Z"
+  },
+  {
+    "id": 10,
+    "branchId": 2,
+    "customerId": 25,
+    "items": [
+      {
+        "productId": 12,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      }
+    ],
+    "status": "Pending",
+    "total": 99,
+    "paymentMethod": "online",
+    "channel": "pos",
+    "createdAt": "2026-07-07T09:00:00.000Z"
+  },
+  {
+    "id": 11,
+    "branchId": 2,
+    "customerId": 26,
+    "items": [
+      {
+        "productId": 13,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      },
+      {
+        "productId": 14,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 162,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-07-11T09:00:00.000Z"
+  },
+  {
+    "id": 12,
+    "branchId": 2,
+    "customerId": 27,
+    "items": [
+      {
+        "productId": 14,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      },
+      {
+        "productId": 15,
+        "name": "Basmati Rice 5kg",
+        "price": 12,
+        "qty": 1
+      },
+      {
+        "productId": 16,
+        "name": "Organic Olive Oil 1L",
+        "price": 15,
+        "qty": 2
+      }
+    ],
+    "status": "Cancelled",
+    "total": 168,
+    "paymentMethod": "card",
+    "channel": "online",
+    "createdAt": "2026-07-15T09:00:00.000Z"
+  },
+  {
+    "id": 13,
+    "branchId": 3,
+    "customerId": 28,
+    "items": [
+      {
+        "productId": 17,
+        "name": "Nike Air Runner",
+        "price": 120,
+        "qty": 1
+      }
+    ],
+    "status": "Completed",
+    "total": 120,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-06-25T09:00:00.000Z"
+  },
+  {
+    "id": 14,
+    "branchId": 3,
+    "customerId": 29,
+    "items": [
+      {
+        "productId": 18,
+        "name": "Classic Leather Loafer",
+        "price": 85,
+        "qty": 2
+      },
+      {
+        "productId": 19,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 305,
+    "paymentMethod": "card",
+    "channel": "pos",
+    "createdAt": "2026-06-29T09:00:00.000Z"
+  },
+  {
+    "id": 15,
+    "branchId": 3,
+    "customerId": 30,
+    "items": [
+      {
+        "productId": 19,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      },
+      {
+        "productId": 20,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      },
+      {
+        "productId": 21,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      }
+    ],
+    "status": "Processing",
+    "total": 270,
+    "paymentMethod": "mobile_banking",
+    "channel": "online",
+    "createdAt": "2026-07-03T09:00:00.000Z"
+  },
+  {
+    "id": 16,
+    "branchId": 3,
+    "customerId": 28,
+    "items": [
+      {
+        "productId": 20,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      }
+    ],
+    "status": "Pending",
+    "total": 99,
+    "paymentMethod": "online",
+    "channel": "pos",
+    "createdAt": "2026-07-07T09:00:00.000Z"
+  },
+  {
+    "id": 17,
+    "branchId": 3,
+    "customerId": 29,
+    "items": [
+      {
+        "productId": 21,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      },
+      {
+        "productId": 22,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 162,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-07-11T09:00:00.000Z"
+  },
+  {
+    "id": 18,
+    "branchId": 3,
+    "customerId": 30,
+    "items": [
+      {
+        "productId": 22,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      },
+      {
+        "productId": 23,
+        "name": "Basmati Rice 5kg",
+        "price": 12,
+        "qty": 1
+      },
+      {
+        "productId": 24,
+        "name": "Organic Olive Oil 1L",
+        "price": 15,
+        "qty": 2
+      }
+    ],
+    "status": "Cancelled",
+    "total": 168,
+    "paymentMethod": "card",
+    "channel": "online",
+    "createdAt": "2026-07-15T09:00:00.000Z"
+  },
+  {
+    "id": 19,
+    "branchId": 4,
+    "customerId": 31,
+    "items": [
+      {
+        "productId": 25,
+        "name": "Nike Air Runner",
+        "price": 120,
+        "qty": 1
+      }
+    ],
+    "status": "Completed",
+    "total": 120,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-06-25T09:00:00.000Z"
+  },
+  {
+    "id": 20,
+    "branchId": 4,
+    "customerId": 32,
+    "items": [
+      {
+        "productId": 26,
+        "name": "Classic Leather Loafer",
+        "price": 85,
+        "qty": 2
+      },
+      {
+        "productId": 27,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 305,
+    "paymentMethod": "card",
+    "channel": "pos",
+    "createdAt": "2026-06-29T09:00:00.000Z"
+  },
+  {
+    "id": 21,
+    "branchId": 4,
+    "customerId": 33,
+    "items": [
+      {
+        "productId": 27,
+        "name": "Bluetooth Headphones X2",
+        "price": 45,
+        "qty": 3
+      },
+      {
+        "productId": 28,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      },
+      {
+        "productId": 29,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      }
+    ],
+    "status": "Processing",
+    "total": 270,
+    "paymentMethod": "mobile_banking",
+    "channel": "online",
+    "createdAt": "2026-07-03T09:00:00.000Z"
+  },
+  {
+    "id": 22,
+    "branchId": 4,
+    "customerId": 31,
+    "items": [
+      {
+        "productId": 28,
+        "name": "SmartWatch Pulse",
+        "price": 99,
+        "qty": 1
+      }
+    ],
+    "status": "Pending",
+    "total": 99,
+    "paymentMethod": "online",
+    "channel": "pos",
+    "createdAt": "2026-07-07T09:00:00.000Z"
+  },
+  {
+    "id": 23,
+    "branchId": 4,
+    "customerId": 32,
+    "items": [
+      {
+        "productId": 29,
+        "name": "Cotton Crew T-Shirt",
+        "price": 18,
+        "qty": 2
+      },
+      {
+        "productId": 30,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      }
+    ],
+    "status": "Completed",
+    "total": 162,
+    "paymentMethod": "cash",
+    "channel": "pos",
+    "createdAt": "2026-07-11T09:00:00.000Z"
+  },
+  {
+    "id": 24,
+    "branchId": 4,
+    "customerId": 33,
+    "items": [
+      {
+        "productId": 30,
+        "name": "Denim Slim Jeans",
+        "price": 42,
+        "qty": 3
+      },
+      {
+        "productId": 31,
+        "name": "Basmati Rice 5kg",
+        "price": 12,
+        "qty": 1
+      },
+      {
+        "productId": 32,
+        "name": "Organic Olive Oil 1L",
+        "price": 15,
+        "qty": 2
+      }
+    ],
+    "status": "Cancelled",
+    "total": 168,
+    "paymentMethod": "card",
+    "channel": "online",
+    "createdAt": "2026-07-15T09:00:00.000Z"
+  }
+]

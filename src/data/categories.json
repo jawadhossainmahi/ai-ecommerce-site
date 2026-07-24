@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "branchId": 1,
+    "name": "Footwear",
+    "parentId": null
+  },
+  {
+    "id": 2,
+    "branchId": 1,
+    "name": "Electronics",
+    "parentId": null
+  },
+  {
+    "id": 3,
+    "branchId": 1,
+    "name": "Apparel",
+    "parentId": null
+  },
+  {
+    "id": 4,
+    "branchId": 1,
+    "name": "Groceries",
+    "parentId": null
+  },
+  {
+    "id": 5,
+    "branchId": 2,
+    "name": "Footwear",
+    "parentId": null
+  },
+  {
+    "id": 6,
+    "branchId": 2,
+    "name": "Electronics",
+    "parentId": null
+  },
+  {
+    "id": 7,
+    "branchId": 2,
+    "name": "Apparel",
+    "parentId": null
+  },
+  {
+    "id": 8,
+    "branchId": 2,
+    "name": "Groceries",
+    "parentId": null
+  },
+  {
+    "id": 9,
+    "branchId": 3,
+    "name": "Footwear",
+    "parentId": null
+  },
+  {
+    "id": 10,
+    "branchId": 3,
+    "name": "Electronics",
+    "parentId": null
+  },
+  {
+    "id": 11,
+    "branchId": 3,
+    "name": "Apparel",
+    "parentId": null
+  },
+  {
+    "id": 12,
+    "branchId": 3,
+    "name": "Groceries",
+    "parentId": null
+  },
+  {
+    "id": 13,
+    "branchId": 4,
+    "name": "Footwear",
+    "parentId": null
+  },
+  {
+    "id": 14,
+    "branchId": 4,
+    "name": "Electronics",
+    "parentId": null
+  },
+  {
+    "id": 15,
+    "branchId": 4,
+    "name": "Apparel",
+    "parentId": null
+  },
+  {
+    "id": 16,
+    "branchId": 4,
+    "name": "Groceries",
+    "parentId": null
+  }
+]

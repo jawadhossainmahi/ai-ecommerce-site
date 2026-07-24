@@ -1,0 +1,130 @@
+[
+  {
+    "id": 1,
+    "userId": 3,
+    "branchId": 1,
+    "position": "Manager",
+    "shift": "09:00 - 18:00",
+    "status": "active"
+  },
+  {
+    "id": 2,
+    "userId": 4,
+    "branchId": 1,
+    "position": "Cashier",
+    "shift": "10:00 - 19:00",
+    "status": "active"
+  },
+  {
+    "id": 3,
+    "userId": 5,
+    "branchId": 1,
+    "position": "Inventory Manager",
+    "shift": "08:00 - 17:00",
+    "status": "active"
+  },
+  {
+    "id": 4,
+    "userId": 6,
+    "branchId": 1,
+    "position": "Delivery Staff",
+    "shift": "11:00 - 20:00",
+    "status": "active"
+  },
+  {
+    "id": 5,
+    "userId": 8,
+    "branchId": 2,
+    "position": "Manager",
+    "shift": "09:00 - 18:00",
+    "status": "active"
+  },
+  {
+    "id": 6,
+    "userId": 9,
+    "branchId": 2,
+    "position": "Cashier",
+    "shift": "10:00 - 19:00",
+    "status": "active"
+  },
+  {
+    "id": 7,
+    "userId": 10,
+    "branchId": 2,
+    "position": "Inventory Manager",
+    "shift": "08:00 - 17:00",
+    "status": "active"
+  },
+  {
+    "id": 8,
+    "userId": 11,
+    "branchId": 2,
+    "position": "Delivery Staff",
+    "shift": "11:00 - 20:00",
+    "status": "active"
+  },
+  {
+    "id": 9,
+    "userId": 13,
+    "branchId": 3,
+    "position": "Manager",
+    "shift": "09:00 - 18:00",
+    "status": "active"
+  },
+  {
+    "id": 10,
+    "userId": 14,
+    "branchId": 3,
+    "position": "Cashier",
+    "shift": "10:00 - 19:00",
+    "status": "active"
+  },
+  {
+    "id": 11,
+    "userId": 15,
+    "branchId": 3,
+    "position": "Inventory Manager",
+    "shift": "08:00 - 17:00",
+    "status": "active"
+  },
+  {
+    "id": 12,
+    "userId": 16,
+    "branchId": 3,
+    "position": "Delivery Staff",
+    "shift": "11:00 - 20:00",
+    "status": "active"
+  },
+  {
+    "id": 13,
+    "userId": 18,
+    "branchId": 4,
+    "position": "Manager",
+    "shift": "09:00 - 18:00",
+    "status": "active"
+  },
+  {
+    "id": 14,
+    "userId": 19,
+    "branchId": 4,
+    "position": "Cashier",
+    "shift": "10:00 - 19:00",
+    "status": "active"
+  },
+  {
+    "id": 15,
+    "userId": 20,
+    "branchId": 4,
+    "position": "Inventory Manager",
+    "shift": "08:00 - 17:00",
+    "status": "active"
+  },
+  {
+    "id": 16,
+    "userId": 21,
+    "branchId": 4,
+    "position": "Delivery Staff",
+    "shift": "11:00 - 20:00",
+    "status": "active"
+  }
+]

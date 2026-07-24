@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Dhaka Branch",
+    "code": "DHK",
+    "address": "Gulshan Ave, Dhaka",
+    "phone": "+880-2-9551000",
+    "status": "active",
+    "createdAt": "2025-07-25T09:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Chittagong Branch",
+    "code": "CTG",
+    "address": "Agrabad, Chittagong",
+    "phone": "+880-31-710000",
+    "status": "active",
+    "createdAt": "2025-08-04T09:00:00.000Z"
+  },
+  {
+    "id": 3,
+    "name": "Khulna Branch",
+    "code": "KHL",
+    "address": "KDA Ave, Khulna",
+    "phone": "+880-41-720500",
+    "status": "active",
+    "createdAt": "2025-08-14T09:00:00.000Z"
+  },
+  {
+    "id": 4,
+    "name": "Sylhet Branch",
+    "code": "SYL",
+    "address": "Zindabazar, Sylhet",
+    "phone": "+880-821-715000",
+    "status": "active",
+    "createdAt": "2025-08-24T09:00:00.000Z"
+  }
+]

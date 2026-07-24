@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "branchId": 1,
+    "name": "Global Footwear Co. (DHK)",
+    "contact": "+8801800000074",
+    "email": "contact0@global.example.com"
+  },
+  {
+    "id": 2,
+    "branchId": 1,
+    "name": "Tech Distributors Ltd. (DHK)",
+    "contact": "+8801800000111",
+    "email": "contact1@tech.example.com"
+  },
+  {
+    "id": 3,
+    "branchId": 2,
+    "name": "Global Footwear Co. (CTG)",
+    "contact": "+8801800000148",
+    "email": "contact0@global.example.com"
+  },
+  {
+    "id": 4,
+    "branchId": 2,
+    "name": "Tech Distributors Ltd. (CTG)",
+    "contact": "+8801800000185",
+    "email": "contact1@tech.example.com"
+  },
+  {
+    "id": 5,
+    "branchId": 3,
+    "name": "Global Footwear Co. (KHL)",
+    "contact": "+8801800000222",
+    "email": "contact0@global.example.com"
+  },
+  {
+    "id": 6,
+    "branchId": 3,
+    "name": "Tech Distributors Ltd. (KHL)",
+    "contact": "+8801800000259",
+    "email": "contact1@tech.example.com"
+  },
+  {
+    "id": 7,
+    "branchId": 4,
+    "name": "Global Footwear Co. (SYL)",
+    "contact": "+8801800000296",
+    "email": "contact0@global.example.com"
+  },
+  {
+    "id": 8,
+    "branchId": 4,
+    "name": "Tech Distributors Ltd. (SYL)",
+    "contact": "+8801800000333",
+    "email": "contact1@tech.example.com"
+  }
+]

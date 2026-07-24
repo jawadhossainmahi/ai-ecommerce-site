@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1,
+    "branchId": 1,
+    "supplierId": 1,
+    "items": [
+      {
+        "productId": 1,
+        "name": "Nike Air Runner",
+        "qty": 20,
+        "cost": 78
+      },
+      {
+        "productId": 2,
+        "name": "Classic Leather Loafer",
+        "qty": 30,
+        "cost": 52
+      }
+    ],
+    "status": "received",
+    "total": 3120,
+    "createdAt": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "branchId": 1,
+    "supplierId": 2,
+    "items": [
+      {
+        "productId": 3,
+        "name": "Bluetooth Headphones X2",
+        "qty": 20,
+        "cost": 26
+      },
+      {
+        "productId": 4,
+        "name": "SmartWatch Pulse",
+        "qty": 30,
+        "cost": 60
+      }
+    ],
+    "status": "pending",
+    "total": 2320,
+    "createdAt": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": 3,
+    "branchId": 2,
+    "supplierId": 3,
+    "items": [
+      {
+        "productId": 9,
+        "name": "Nike Air Runner",
+        "qty": 20,
+        "cost": 78
+      },
+      {
+        "productId": 10,
+        "name": "Classic Leather Loafer",
+        "qty": 30,
+        "cost": 52
+      }
+    ],
+    "status": "received",
+    "total": 3120,
+    "createdAt": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": 4,
+    "branchId": 2,
+    "supplierId": 4,
+    "items": [
+      {
+        "productId": 11,
+        "name": "Bluetooth Headphones X2",
+        "qty": 20,
+        "cost": 26
+      },
+      {
+        "productId": 12,
+        "name": "SmartWatch Pulse",
+        "qty": 30,
+        "cost": 60
+      }
+    ],
+    "status": "pending",
+    "total": 2320,
+    "createdAt": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": 5,
+    "branchId": 3,
+    "supplierId": 5,
+    "items": [
+      {
+        "productId": 17,
+        "name": "Nike Air Runner",
+        "qty": 20,
+        "cost": 78
+      },
+      {
+        "productId": 18,
+        "name": "Classic Leather Loafer",
+        "qty": 30,
+        "cost": 52
+      }
+    ],
+    "status": "received",
+    "total": 3120,
+    "createdAt": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": 6,
+    "branchId": 3,
+    "supplierId": 6,
+    "items": [
+      {
+        "productId": 19,
+        "name": "Bluetooth Headphones X2",
+        "qty": 20,
+        "cost": 26
+      },
+      {
+        "productId": 20,
+        "name": "SmartWatch Pulse",
+        "qty": 30,
+        "cost": 60
+      }
+    ],
+    "status": "pending",
+    "total": 2320,
+    "createdAt": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": 7,
+    "branchId": 4,
+    "supplierId": 7,
+    "items": [
+      {
+        "productId": 25,
+        "name": "Nike Air Runner",
+        "qty": 20,
+        "cost": 78
+      },
+      {
+        "productId": 26,
+        "name": "Classic Leather Loafer",
+        "qty": 30,
+        "cost": 52
+      }
+    ],
+    "status": "received",
+    "total": 3120,
+    "createdAt": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": 8,
+    "branchId": 4,
+    "supplierId": 8,
+    "items": [
+      {
+        "productId": 27,
+        "name": "Bluetooth Headphones X2",
+        "qty": 20,
+        "cost": 26
+      },
+      {
+        "productId": 28,
+        "name": "SmartWatch Pulse",
+        "qty": 30,
+        "cost": 60
+      }
+    ],
+    "status": "pending",
+    "total": 2320,
+    "createdAt": "2026-06-05T09:00:00.000Z"
+  }
+]
