@@ -121,14 +121,90 @@ the existing Service -> Repository -> DB layers:
 - feat: add products, categories, orders, and customers CRUD pages
 
 =======================================================
-6. NOT DONE YET (candidates for next session, per plan.md)
+6. REMAINING DASHBOARD PAGES (this phase)
 =======================================================
-- /dashboard/branches, /dashboard/users (Super Admin only)
-- /dashboard/staff (Branch Admin/Manager)
-- Inventory suite: /dashboard/inventory, /dashboard/inventory/transfers,
-  /dashboard/inventory/suppliers, /dashboard/purchases
-- /dashboard/pos and /dashboard/returns (Cashier)
-- /dashboard/analytics, /dashboard/reports
-- /dashboard/activity-log, /dashboard/settings
-- Customer-facing storefront (/, /shop, /product/[id], /cart, /checkout)
+Built out every remaining route in roleNav/permissions.ts so the
+sidebar no longer has dead links:
+
+- /dashboard/branches (Super Admin) -- list + create/edit branches
+  (name, code, address, phone, active/inactive status)
+- /dashboard/users (Super Admin) -- full CRUD on logins (name, email,
+  password, role, branch), branch picker hidden for the super_admin
+  role since it has no branchId
+- /dashboard/staff (Super Admin/Branch Admin/Manager) -- branch-scoped
+  list joined with user info (name/email/role); edit dialog for
+  position, shift, and employment status (no create -- staff records
+  are tied to an existing user account)
+- /dashboard/suppliers (Super Admin/Branch Admin/Inventory Manager) --
+  list + create (name, contact, email, branch)
+- /dashboard/purchases (same roles) -- list of purchase orders +
+  a "New Purchase Order" dialog with a multi-row item builder
+  (product/qty/cost, add/remove rows), and a "Mark received" action
+  that restocks every line item
+- /dashboard/transfers (same roles) -- request a transfer between two
+  branches for a product/qty, with Complete (moves stock out of the
+  source branch) / Cancel actions on pending transfers
+- /dashboard/inventory (all non-customer roles) -- stock overview with
+  total units / inventory value / low-stock stat cards, inline +/-
+  stock adjust buttons per row, and a one-click "Quick restock" for
+  anything at or below its low-stock threshold
+- /dashboard/pos (Super Admin/Branch Admin/Cashier) -- product search
+  grid feeding the existing CartContext, customer + payment method
+  pickers, checkout creates a real order via OrderService and clears
+  the cart; shows a message asking the user to pick a specific branch
+  if Super Admin is viewing "All Branches"
+- /dashboard/returns (same roles) -- lists Completed orders, "Process
+  return" sets status to Returned and restocks the items
+  (OrderService already handled the restock logic)
+- /dashboard/analytics (Super Admin/Branch Admin) -- stat cards, the
+  existing revenue/orders/trend charts, top products table, and a
+  per-branch breakdown table for Super Admin's "All Branches" view
+- /dashboard/reports (all non-customer roles) -- printable summary
+  (window.print()) plus a CSV export of orders (client-side Blob
+  download, no backend needed)
+- /dashboard/activity-log (Super Admin/Branch Admin) -- read-only table
+  of every logged action (already written by services on create/
+  update/status-change)
+- /dashboard/settings (Super Admin/Branch Admin) -- profile card,
+  theme toggle, and a "Reset demo data" button that calls db.reset()
+  and reloads
+
+Bug found and fixed while building this batch:
+- Purchases page reused one branch-scoped `suppliers` list for both
+  the create dialog's supplier picker AND the table's supplier-name
+  lookup. Once the dialog's branch selector was touched, the table's
+  lookup became scoped to that branch too, so other branches' rows
+  fell back to showing "#<id>" instead of the supplier's name. Fixed
+  by giving the table its own page-scoped `allSuppliers` list,
+  independent of the create form's selected branch.
+
+Verification for this batch: `tsc --noEmit` clean, `next build`
+generates all 20 routes, `eslint` 0 errors (only the same intentional
+refreshKey warnings), and a scripted headless-Chromium run through
+every new page (as Super Admin and as a Branch Admin for POS/Returns)
+with zero console errors. Also confirmed two things that looked like
+bugs during testing were not: (1) a dialog that appeared "stuck open"
+in a screenshot was a false positive from a case-insensitive text
+selector in the test script matching the trigger button, not the
+dialog -- verified closing works correctly via DOM element count; and
+(2) the "Orders by Status" pie chart appearing empty in a full-page
+screenshot was Recharts' mount animation being caught mid-sweep by the
+screenshot, not a rendering bug -- confirmed fine in a normal viewport
+screenshot.
+
+Commits created (all local, not pushed):
+- feat: add branches, users, and staff admin pages
+- feat: add inventory suite (suppliers, purchases, transfers, stock)
+- feat: add POS checkout and returns pages
+- feat: add analytics, reports, activity log, and settings pages
+
+=======================================================
+7. NOT DONE YET
+=======================================================
+- Customer-facing storefront (/, /shop, /product/[id], /cart,
+  /wishlist, /checkout, /account/*) -- next up per the user
+- Login page polish / real auth flow review
 - Unit tests for the service layer's branch-scoping logic
+- Responsive/mobile pass on the new pages (not yet checked on small
+  screens)
+- Role-based feature flags, CSV export beyond orders (stretch goals)
