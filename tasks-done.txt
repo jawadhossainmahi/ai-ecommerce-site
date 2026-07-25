@@ -199,7 +199,22 @@ Commits created (all local, not pushed):
 - feat: add analytics, reports, activity log, and settings pages
 
 =======================================================
-7. NOT DONE YET
+7. POST-REVIEW FIX (user hit this running the app themselves)
+=======================================================
+- Uncaught runtime error opening the topbar's user avatar dropdown:
+  "Base UI: MenuGroupContext is missing. Menu group parts must be used
+  within <Menu.Group> or <Menu.RadioGroup>." DropdownMenuLabel wraps
+  base-ui's Menu.GroupLabel, which requires a Menu.Group ancestor at
+  runtime -- a context requirement `tsc` has no way to catch, so it
+  slipped through every typecheck/build/lint pass done so far.
+  topbar.tsx used <DropdownMenuLabel> directly, crashing the app every
+  time that menu was opened. Fixed by wrapping it in
+  <DropdownMenuGroup>. Verified in a real browser: menu now opens with
+  zero console errors. Commit: "fix: wrap user menu label in
+  DropdownMenuGroup".
+
+=======================================================
+8. NOT DONE YET
 =======================================================
 - Customer-facing storefront (/, /shop, /product/[id], /cart,
   /wishlist, /checkout, /account/*) -- next up per the user
