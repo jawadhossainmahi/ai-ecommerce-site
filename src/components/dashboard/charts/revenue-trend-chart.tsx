@@ -19,7 +19,7 @@ export function RevenueTrendChart({ data }: { data: { date: string; revenue: num
         <YAxis tick={{ fill: chrome.mutedText, fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
         <Tooltip
           contentStyle={{ borderRadius: 8, border: "none", fontSize: 12 }}
-          formatter={(value: number) => [`$${value.toLocaleString()}`, "Revenue"]}
+          formatter={(value) => [`$${Number(value).toLocaleString()}`, "Revenue"]}
         />
         <Line
           type="monotone"

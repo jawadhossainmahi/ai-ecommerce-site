@@ -26,7 +26,7 @@ export function RevenueByBranchChart({ data }: { data: BranchRevenue[] }) {
         <Tooltip
           cursor={{ fill: chrome.grid }}
           contentStyle={{ borderRadius: 8, border: "none", fontSize: 12 }}
-          formatter={(value: number) => [`$${value.toLocaleString()}`, "Revenue"]}
+          formatter={(value) => [`$${Number(value).toLocaleString()}`, "Revenue"]}
         />
         <Bar dataKey="revenue" fill={categorical[0]} radius={[4, 4, 0, 0]} maxBarSize={48} />
       </BarChart>

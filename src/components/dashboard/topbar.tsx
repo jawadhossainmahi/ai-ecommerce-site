@@ -32,10 +32,8 @@ export function Topbar() {
   return (
     <header className="h-14 border-b bg-card flex items-center gap-3 px-4">
       <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Menu className="size-5" />
-          </Button>
+        <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" />}>
+          <Menu className="size-5" />
         </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
           <SheetTitle className="px-4 h-14 flex items-center border-b">CommerceFlow</SheetTitle>
@@ -65,12 +63,10 @@ export function Topbar() {
       <ThemeToggle />
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Avatar className="size-8">
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
-          </Button>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="rounded-full" />}>
+          <Avatar className="size-8">
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>
@@ -78,11 +74,9 @@ export function Topbar() {
             <div className="text-xs text-muted-foreground font-normal">{ROLE_LABELS[user.role]}</div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/shop">
-              <UserIcon className="size-4" />
-              View storefront
-            </Link>
+          <DropdownMenuItem render={<Link href="/shop" />}>
+            <UserIcon className="size-4" />
+            View storefront
           </DropdownMenuItem>
           <DropdownMenuItem onClick={logout} variant="destructive">
             <LogOut className="size-4" />

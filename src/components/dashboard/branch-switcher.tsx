@@ -21,11 +21,9 @@ export function BranchSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
-          <Globe className="size-4" />
-          {current ? current.name : "All Branches"}
-        </Button>
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="gap-2" />}>
+        <Globe className="size-4" />
+        {current ? current.name : "All Branches"}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setSelectedBranchId(null)}>All Branches</DropdownMenuItem>
