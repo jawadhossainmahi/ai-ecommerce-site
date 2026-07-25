@@ -1,0 +1,134 @@
+CommerceFlow - Work Log
+Date: 2026-07-25
+
+=======================================================
+1. GIT HISTORY CLEANUP
+=======================================================
+- Reset the single large staged commit and split it into 11 logical,
+  dependency-ordered commits on main:
+    1. chore: initialize Next.js project with tooling config
+    2. feat: add shared types, utils, and mock db layer
+    3. feat: add mock seed data for branches, products, and operations
+    4. feat: add repositories layer for data access
+    5. feat: add services layer with business logic
+    6. feat: add app-wide context providers
+    7. feat: add base UI component library
+    8. feat: add shared data-table and status-badge components
+    9. feat: add dashboard layout components and charts
+    10. feat: add dashboard and login pages
+    11. chore: add database seed script
+- Nothing was pushed to any remote (kept local only, per request).
+
+=======================================================
+2. NEW DASHBOARD CRUD PAGES
+=======================================================
+Built four new branch-scoped pages under src/app/dashboard/, wired to
+the existing Service -> Repository -> DB layers:
+
+- /dashboard/products
+    - Table list (search, sort) via the shared DataTable component
+    - Add / edit product dialog (name, sku, category, price, cost,
+      stock, low-stock threshold, status, description)
+    - Branch picker shown only for Super Admin viewing "All Branches"
+    - Delete with confirm
+    - Low-stock values highlighted in the table
+
+- /dashboard/categories
+    - Table list
+    - Add category dialog (name, optional parent category, branch
+      picker for Super Admin)
+
+- /dashboard/orders
+    - Table list of orders (customer, items, total, payment, channel,
+      date)
+    - Inline status change via dropdown (Pending/Processing/Completed/
+      Cancelled/Returned)
+    - View dialog showing line items, total, payment method, channel
+
+- /dashboard/customers
+    - Table list
+    - Add customer dialog (name, email, phone, address, branch picker
+      for Super Admin)
+
+=======================================================
+3. BUGS FOUND AND FIXED (uncovered while building/testing the above)
+=======================================================
+- Repository findAll() bug (real functional bug):
+    Every repository's findAll() returned the SAME live array
+    reference when called unfiltered (e.g. Super Admin "All Branches"
+    view). Because create/update mutate that array in place, the
+    array's identity never changed -- TanStack Table's memoization
+    treats an unchanged reference as unchanged data, so newly created
+    products/categories/customers/orders were saved correctly under
+    the hood but never rendered in the table.
+    Fix: return a shallow copy ([...array]) in the unfiltered branch.
+    Applied to all 10 repositories (product, category, customer,
+    order, branch, purchase, staff, supplier, transfer, user).
+
+- Wrong trigger API (asChild vs render):
+    Several pre-existing components (topbar.tsx, branch-switcher.tsx)
+    used React/Radix-style `asChild` on Dialog/DropdownMenu/Sheet
+    triggers, but this project's UI kit (@base-ui/react) uses a
+    `render` prop instead. This compiled but failed `tsc` and produced
+    invalid nested <button> markup. Fixed in all 3 pre-existing spots
+    plus the 3 new Dialog triggers added in this session.
+
+- Select showing raw ID instead of label:
+    base-ui's Select only resolves a human-readable label in
+    SelectValue when an `items` map is passed to the Select root;
+    without it, it displays the raw value. Branch/category pickers
+    were showing "1" instead of "Dhaka Branch". Fixed by passing
+    `items={...}` to every dynamic Select (branch pickers, category
+    pickers, parent-category picker).
+
+- Recharts Tooltip formatter type errors:
+    revenue-by-branch-chart.tsx and revenue-trend-chart.tsx had a
+    formatter signature that didn't match recharts' typed Formatter,
+    failing `tsc`. Fixed by coercing the value with Number(value).
+
+- React lint: setState-in-effect:
+    Replaced `useState + useEffect(refresh, [branchId])` list-loading
+    pattern with `useMemo(..., [branchId, refreshKey])` + a
+    refresh() that just bumps refreshKey. Removes the "calling
+    setState synchronously within an effect" lint warning and is a
+    cleaner idiom.
+
+- Removed no-explicit-any lint errors from the new pages' ColumnDef
+  generics (ColumnDef<T, any> -> ColumnDef<T>).
+
+=======================================================
+4. VERIFICATION
+=======================================================
+- `npx tsc --noEmit` -- clean, no errors.
+- `npm run build` (next build, Turbopack) -- compiles and generates
+  all routes successfully, including the 4 new pages.
+- `npx eslint` on the new/changed dashboard files -- 0 errors (a few
+  harmless "unnecessary dependency" warnings on the intentional
+  refreshKey pattern).
+- Real browser smoke test (headless Chromium, scripted): logged in as
+  Super Admin, then for each of Products/Categories/Orders/Customers:
+    - created a new record through the Add dialog and confirmed it
+      appears in the table (via search filter + localStorage check)
+    - changed an order's status inline and confirmed it updates
+    - opened the order detail view dialog
+    - checked browser console for errors -- none found
+
+=======================================================
+5. COMMITS CREATED (this phase, all local, not pushed)
+=======================================================
+- fix: repository findAll returning shared mutable array reference
+- fix: base-ui asChild usage and chart tooltip formatter types
+- feat: add products, categories, orders, and customers CRUD pages
+
+=======================================================
+6. NOT DONE YET (candidates for next session, per plan.md)
+=======================================================
+- /dashboard/branches, /dashboard/users (Super Admin only)
+- /dashboard/staff (Branch Admin/Manager)
+- Inventory suite: /dashboard/inventory, /dashboard/inventory/transfers,
+  /dashboard/inventory/suppliers, /dashboard/purchases
+- /dashboard/pos and /dashboard/returns (Cashier)
+- /dashboard/analytics, /dashboard/reports
+- /dashboard/activity-log, /dashboard/settings
+- Customer-facing storefront (/, /shop, /product/[id], /cart, /checkout)
+- Unit tests for the service layer's branch-scoping logic
