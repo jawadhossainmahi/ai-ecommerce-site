@@ -4,7 +4,7 @@ import type { User } from "@/lib/types";
 
 export const UserRepository: IUserRepository = {
   findAll(branchId) {
-    return branchId ? db.users.filter((u) => u.branchId === branchId) : db.users;
+    return branchId ? db.users.filter((u) => u.branchId === branchId) : [...db.users];
   },
   findById(id) {
     return db.users.find((u) => u.id === id);

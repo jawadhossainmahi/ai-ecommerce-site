@@ -4,7 +4,7 @@ import type { Supplier } from "@/lib/types";
 
 export const SupplierRepository: ISupplierRepository = {
   findAll(branchId) {
-    return branchId ? db.suppliers.filter((s) => s.branchId === branchId) : db.suppliers;
+    return branchId ? db.suppliers.filter((s) => s.branchId === branchId) : [...db.suppliers];
   },
   create(data) {
     const supplier: Supplier = { ...data, id: db.nextId(db.suppliers) };

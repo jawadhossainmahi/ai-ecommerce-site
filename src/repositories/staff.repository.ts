@@ -4,7 +4,7 @@ import type { Staff } from "@/lib/types";
 
 export const StaffRepository: IStaffRepository = {
   findAll(branchId) {
-    return branchId ? db.staff.filter((s) => s.branchId === branchId) : db.staff;
+    return branchId ? db.staff.filter((s) => s.branchId === branchId) : [...db.staff];
   },
   create(data) {
     const record: Staff = { ...data, id: db.nextId(db.staff) };

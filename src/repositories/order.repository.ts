@@ -4,7 +4,7 @@ import type { Order } from "@/lib/types";
 
 export const OrderRepository: IOrderRepository = {
   findAll(branchId) {
-    return branchId ? db.orders.filter((o) => o.branchId === branchId) : db.orders;
+    return branchId ? db.orders.filter((o) => o.branchId === branchId) : [...db.orders];
   },
   findById(id) {
     return db.orders.find((o) => o.id === id);

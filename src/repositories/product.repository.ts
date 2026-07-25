@@ -4,7 +4,7 @@ import type { Product } from "@/lib/types";
 
 export const ProductRepository: IProductRepository = {
   findAll(branchId) {
-    return branchId ? db.products.filter((p) => p.branchId === branchId) : db.products;
+    return branchId ? db.products.filter((p) => p.branchId === branchId) : [...db.products];
   },
   findById(id) {
     return db.products.find((p) => p.id === id);

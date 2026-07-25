@@ -4,7 +4,7 @@ import type { InventoryTransfer } from "@/lib/types";
 
 export const TransferRepository: ITransferRepository = {
   findAll(branchId) {
-    if (!branchId) return db.transfers;
+    if (!branchId) return [...db.transfers];
     return db.transfers.filter((t) => t.fromBranchId === branchId || t.toBranchId === branchId);
   },
   create(data) {

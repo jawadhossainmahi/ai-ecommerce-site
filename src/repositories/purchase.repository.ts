@@ -4,7 +4,7 @@ import type { Purchase } from "@/lib/types";
 
 export const PurchaseRepository: IPurchaseRepository = {
   findAll(branchId) {
-    return branchId ? db.purchases.filter((p) => p.branchId === branchId) : db.purchases;
+    return branchId ? db.purchases.filter((p) => p.branchId === branchId) : [...db.purchases];
   },
   create(data) {
     const purchase: Purchase = {

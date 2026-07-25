@@ -4,7 +4,7 @@ import type { Branch } from "@/lib/types";
 
 export const BranchRepository: IBranchRepository = {
   findAll() {
-    return db.branches;
+    return [...db.branches];
   },
   findById(id) {
     return db.branches.find((b) => b.id === id);
