@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -69,10 +70,12 @@ export function Topbar() {
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>
-            <div className="font-medium">{user.name}</div>
-            <div className="text-xs text-muted-foreground font-normal">{ROLE_LABELS[user.role]}</div>
-          </DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>
+              <div className="font-medium">{user.name}</div>
+              <div className="text-xs text-muted-foreground font-normal">{ROLE_LABELS[user.role]}</div>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem render={<Link href="/shop" />}>
             <UserIcon className="size-4" />
