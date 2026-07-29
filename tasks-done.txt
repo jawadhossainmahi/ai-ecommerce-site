@@ -214,12 +214,205 @@ Commits created (all local, not pushed):
   DropdownMenuGroup".
 
 =======================================================
-8. NOT DONE YET
+9. UNIT TESTS FOR THE SERVICE LAYER (2026-07-26)
 =======================================================
-- Customer-facing storefront (/, /shop, /product/[id], /cart,
-  /wishlist, /checkout, /account/*) -- next up per the user
-- Login page polish / real auth flow review
-- Unit tests for the service layer's branch-scoping logic
-- Responsive/mobile pass on the new pages (not yet checked on small
-  screens)
+Set up Vitest (`npm run test` / `vitest run`, config at vitest.config.ts,
+"@/*" alias resolved via vite-tsconfig-style alias so tests import
+services the same way the app does). 22 tests across 4 files:
+
+- src/lib/__tests__/permissions.test.ts -- canAccessBranch,
+  effectiveBranchId, canAccessRoute (the centralized permission guard
+  from plan.md section 3)
+- src/services/__tests__/product.service.test.ts -- branch scoping, no
+  cross-branch leakage, fresh array reference after mutation
+  (regression test for the earlier shared-mutable-array bug), stock
+  floor at zero, activity log on adjust
+- src/services/__tests__/order.service.test.ts -- branch scoping, stock
+  decrement on create, total computation, restock-on-return
+- src/services/__tests__/customer.service.test.ts -- branch scoping,
+  fresh array reference after mutation
+
+Real bug caught by the new order.service tests (not a false positive --
+confirmed by writing the test first, watching it fail, then fixing):
+- OrderService.updateOrderStatus's restock-on-return logic had never
+  actually worked. OrderRepository.findById() and .updateStatus() both
+  return the SAME live object from the in-memory store. The service
+  read `previous = findById(id)`, then called `updateStatus(id,
+  status)` which mutates that same object's `.status` in place, then
+  checked `previous.status !== "Returned"` -- but by then `previous`
+  and the just-updated order were the same reference, so the check
+  always saw the new status and the guard never passed. Restocking on
+  a Returned order silently did nothing since the feature was built.
+  This had passed every previous manual/scripted browser check because
+  nobody verified the actual stock number after a return, only that
+  the status badge changed. Fixed by capturing `previous?.status` into
+  a primitive before calling updateStatus. Commit: "fix: restock-on-
+  return never fired due to shared object reference".
+
+=======================================================
+10. CUSTOMER-FACING STOREFRONT (2026-07-26)
+=======================================================
+Built out Phase 6 of plan.md -- the whole customer-facing site, reusing
+the existing Service/Repository layers and CartContext (which already
+existed, wired for POS, but had no storefront UI yet):
+
+- Added CustomerService.updateCustomer (+ repository/contract methods)
+  for the account profile page -- the only new Service-layer surface
+  needed.
+- src/components/storefront/: SiteHeader (search, cart/wishlist
+  badges, account menu, mobile sheet nav -- mirrors the dashboard
+  topbar pattern), SiteFooter, ProductCard, ProductImage (every seed
+  product has an empty imageUrl, so listings render a category-icon
+  placeholder tile instead of a broken <img>).
+- src/hooks/use-add-to-cart.ts -- orders are branch-scoped
+  (OrderService.createOrder takes one branchId), so a cart can only
+  hold items from one branch at a time. This hook wraps
+  CartContext.addToCart with that guard (toasts and blocks instead of
+  silently mixing branches into one order) rather than putting the
+  rule in CartContext itself.
+- New (storefront) route group with its own layout, replacing the
+  create-next-app starter template that was still sitting at
+  src/app/page.tsx:
+    /            home: hero, shop-by-category tiles, featured
+                 products, branch locator strip
+    /shop        catalog across all branches; search + category +
+                 branch filters (category names deduped across
+                 branches -- each branch seeds its own Footwear/
+                 Electronics/Apparel/Groceries rows)
+    /product/[id] detail page, qty stepper capped to stock, wishlist
+                 toggle, "you may also like" rail
+    /cart        line items, qty controls, subtotal, shows which
+                 branch the order ships from
+    /wishlist    saved products grid
+    /checkout    redirects to /cart if empty; creates/reuses a
+                 Customer record (logged-in customer sessions are
+                 linked 1:1 to a Customer by id; guests get a new
+                 Customer record, no login required) and calls
+                 OrderService.createOrder; ends on an inline
+                 confirmation screen (order id + total)
+    /account     guarded layout: prompts guests to sign in, tells
+                 staff accounts to use /dashboard instead; Profile
+                 (editable form) and Order history tabs for customer
+                 sessions
+
+Verification: `npx tsc --noEmit` clean, `npm run build` generates all
+29 routes (was stale from the deleted starter page -- cleared .next
+and rebuilt to confirm), `npx eslint src` shows 0 new errors (the 5
+pre-existing errors in auth-context/branch-context/cart-context/
+data-table.tsx were confirmed pre-existing on main via `git stash`,
+not introduced by this work), `vitest run` 22/22 passing, and a curl
+smoke test against every new route (/, /shop, /product/1, /cart,
+/wishlist, /checkout, /account, /account/orders, /login) returned 200.
+
+Commits (all local, not pushed, one per section per request):
+- fix: restock-on-return never fired due to shared object reference
+- test: add vitest and branch-scoping unit tests for the service layer
+- feat: add CustomerService.updateCustomer for profile edits
+- feat: add storefront shared components and add-to-cart guard
+- feat: add storefront layout and home page
+- feat: add /shop product catalog page
+- feat: add /product/[id] detail page
+- feat: add /cart page
+- feat: add /wishlist page
+- feat: add /checkout flow for guest and logged-in customer orders
+- feat: add /account profile and order history pages
+
+=======================================================
+11. QUICK FOLLOW-UPS (2026-07-27)
+=======================================================
+- fix: DataTable's `columns: ColumnDef<T, any>[]` -> `ColumnDef<T, unknown>[]`,
+  matching what every call site already passes (removed the last
+  no-explicit-any lint error in the repo).
+- feat: added a "Reorder" button to /account/orders -- re-adds every
+  line item from a past order to the cart (re-checking current stock)
+  and jumps to /cart; reuses the existing useAddToCart branch guard.
+
+=======================================================
+12. AI VIRTUAL ASSISTANT (2026-07-27/28)
+=======================================================
+User asked for an "AI feature" that recommends products to customers
+by budget/need (deep-linking to the product) and surfaces
+best-sellers/needs-improvement to admins, framed as a virtual assistant
+that welcomes every user. Asked the user how to build it since there
+was no ANTHROPIC_API_KEY (or any provider key) configured anywhere in
+this environment -- they asked for a hybrid: self-powered by default
+(must work with zero API calls, using the site's own JSON/Service-layer
+data), with an OPTIONAL AI layer on top if *any* provider's key happens
+to be configured, that must silently fall back to the self-powered path
+on failure or absence.
+
+- src/lib/assistant-engine.ts -- the self-powered core, pure functions
+  over the existing Service layer, zero network calls:
+    - recommendProducts({budget?, categoryName?}) -- ranks in-stock
+      active products by units sold (aggregated from OrderService) and
+      fit to the budget/category, falling back to closest-price matches
+      if nothing fits the stated budget
+    - getBusinessInsights(branchId?) -- best sellers by units sold, plus
+      a "needs attention" list: out of stock, low stock, overstocked
+      with zero sales, or thin margin (<15%) -- same signals a manager
+      would read off Analytics/Inventory
+    - getWelcomeMessage(user) -- role-aware greeting (guest / customer /
+      staff)
+- src/lib/assistant-nlu.ts -- tiny regex/keyword parser (budget number,
+  category keywords, best-sellers/attention intent) so free-text chat
+  ("shoes under 100") works with zero AI involvement.
+- src/lib/ai-providers.server.ts + src/app/api/assistant/route.ts --
+  OPTIONAL enhancement layer, server-only (route handler, never
+  imported client-side, so no key is ever exposed to the browser). Tries
+  ANTHROPIC_API_KEY via the official @anthropic-ai/sdk first (model
+  claude-opus-5 by default, overridable via ASSISTANT_MODEL), then any
+  OpenAI-compatible endpoint (OPENAI_API_KEY/OPENAI_BASE_URL/
+  OPENAI_MODEL, or generic AI_API_KEY/AI_API_BASE_URL/AI_MODEL) via a
+  plain fetch -- covers OpenAI itself plus Groq/Together/local models/
+  anything speaking the same wire shape, satisfying "not even Claude,
+  any AI api should work". Every branch is try/caught to return null
+  rather than throw, and the route always sends the engine's own
+  computed recommendations/insights as grounding context so the model
+  can't invent products, prices, or stock numbers -- it can only phrase
+  what's already true.
+- src/components/assistant/assistant-widget.tsx -- floating chat widget,
+  mounted globally in Providers (every route, storefront + dashboard).
+  Renders the local engine's answer to a message INSTANTLY (product
+  cards linking to /product/[id] for customers; best-seller/attention
+  cards scoped to effectiveBranchId for staff), then separately fires an
+  async call to /api/assistant and appends a small sparkle-marked note
+  if a reply comes back -- never blocks or breaks the core answer if
+  that call fails or is unconfigured.
+
+Verified with no provider key configured anywhere in this environment
+(confirmed via `env | grep ANTHROPIC` and `ant auth status` -- `ant`
+isn't even installed): `tsc --noEmit` clean, `next build` compiles
+/api/assistant as a dynamic route alongside all 30 pages, `eslint` 0
+new errors, `vitest run` still 22/22, and a live curl against
+/api/assistant confirmed it returns `{"reply": null}` immediately
+(not an error) when unconfigured -- so the widget's fallback path is
+exercised for real, not just reasoned about. Also confirmed in a
+running dev server that the assistant button renders on the storefront
+and the dashboard both load clean with it mounted.
+
+Commits (all local, not pushed, one per section per request):
+- feat: add rule-based assistant engine (recommendations + business insights)
+- feat: add optional multi-provider AI enhancement for the assistant
+- feat: add CommerceFlow Assistant widget for customers and staff
+
+=======================================================
+13. NOT DONE YET
+=======================================================
+- Login page polish / real auth flow review (existing login page is
+  already reasonably solid -- demo account picker, guest storefront
+  link -- so this is low priority now)
+- Responsive/mobile pass dedicated to the dashboard's data-heavy pages
+  (tables -> cards on small screens); the dashboard sidebar/topbar
+  mobile nav already works via a Sheet, this is specifically about
+  wide tables on narrow viewports
+- Storefront: not yet checked in a real browser at small viewport
+  widths, only curl'd for 200s -- worth an actual mobile pass too
 - Role-based feature flags, CSV export beyond orders (stretch goals)
+- No guest cart/order migration on login (if a guest adds items then
+  signs in, the cart persists in localStorage as-is, which is fine,
+  but there's no "merge into my account" concept beyond that)
+- Assistant widget has not been driven in a real browser (only curl'd
+  and code-reviewed) -- worth clicking through the chat flow manually,
+  and testing with a real ANTHROPIC_API_KEY or OPENAI_API_KEY set to
+  confirm the AI-enhancement branch actually renders the sparkle-noted
+  reply, not just the graceful-fallback path
