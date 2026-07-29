@@ -62,6 +62,7 @@ export interface ICustomerRepository {
   findAll(branchId?: number): Customer[];
   findById(id: number): Customer | undefined;
   create(data: Omit<Customer, "id" | "createdAt">): Customer;
+  update(id: number, data: Partial<Customer>): Customer | undefined;
 }
 
 export interface ISupplierRepository {
