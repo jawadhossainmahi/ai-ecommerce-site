@@ -19,4 +19,11 @@ export const CustomerRepository: ICustomerRepository = {
     db.save();
     return customer;
   },
+  update(id, data) {
+    const customer = db.customers.find((c) => c.id === id);
+    if (!customer) return undefined;
+    Object.assign(customer, data);
+    db.save();
+    return customer;
+  },
 };

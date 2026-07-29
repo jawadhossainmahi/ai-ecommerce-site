@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/auth-context";
 import { BranchProvider } from "@/context/branch-context";
 import { CartProvider } from "@/context/cart-context";
 import { Toaster } from "@/components/ui/sonner";
+import { AssistantWidget } from "@/components/assistant/assistant-widget";
 import type { ReactNode } from "react";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -15,6 +16,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <CartProvider>
             {children}
             <Toaster richColors position="top-right" />
+            <AssistantWidget />
           </CartProvider>
         </BranchProvider>
       </AuthProvider>
