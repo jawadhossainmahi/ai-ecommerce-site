@@ -11,4 +11,7 @@ export const CustomerService = {
   createCustomer(data: Omit<Customer, "id" | "createdAt">): Customer {
     return CustomerRepository.create(data);
   },
+  updateCustomer(id: number, data: Partial<Customer>): Customer | undefined {
+    return CustomerRepository.update(id, data);
+  },
 };

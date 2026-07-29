@@ -42,9 +42,12 @@ export const OrderService = {
     return order;
   },
   updateOrderStatus(id: number, status: OrderStatus, actor: Session): Order | undefined {
-    const previous = OrderRepository.findById(id);
+    // Captured before the mutation below: findById/updateStatus return the same
+    // live object reference, so reading previous.status *after* updateStatus would
+    // already reflect the new status and this restock-on-return guard would never fire.
+    const previousStatus = OrderRepository.findById(id)?.status;
     const order = OrderRepository.updateStatus(id, status);
-    if (order && previous && status === "Returned" && previous.status !== "Returned") {
+    if (order && previousStatus && status === "Returned" && previousStatus !== "Returned") {
       for (const item of order.items) {
         ProductRepository.adjustStock(item.productId, item.qty);
       }
