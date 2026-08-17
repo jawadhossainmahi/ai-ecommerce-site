@@ -52,9 +52,9 @@ export default function CheckoutPage() {
 
   if (placedOrder) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <CheckCircle2 className="mx-auto size-12 text-primary" />
-        <h1 className="mt-4 text-2xl font-semibold">Order placed!</h1>
+        <h1 className="mt-4 font-heading text-2xl font-medium">Order placed!</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Order #{placedOrder.id} · ৳{placedOrder.total.toLocaleString()} · {branchName}
         </p>
@@ -117,14 +117,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Checkout</h1>
-      <p className="text-sm text-muted-foreground mt-1">
+    <div className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="font-heading text-3xl font-medium tracking-tight">Checkout</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
         {lines.length} item{lines.length === 1 ? "" : "s"} shipping from {branchName}
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <Card>
+      <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+        <Card className="rounded-2xl">
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
@@ -166,12 +166,12 @@ export default function CheckoutPage() {
           </CardContent>
         </Card>
 
-        <div className="flex items-center justify-between rounded-lg border bg-card p-4">
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-5">
           <div>
             <div className="text-sm text-muted-foreground">Total</div>
-            <div className="text-2xl font-bold">৳{cartTotal.toLocaleString()}</div>
+            <div className="text-2xl font-semibold">৳{cartTotal.toLocaleString()}</div>
           </div>
-          <Button type="submit" size="lg">
+          <Button type="submit" size="lg" className="shadow-lg shadow-primary/20">
             Place order
           </Button>
         </div>

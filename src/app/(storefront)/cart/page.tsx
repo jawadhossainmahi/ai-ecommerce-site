@@ -7,6 +7,7 @@ import { useCart } from "@/context/cart-context";
 import { BranchService } from "@/services/branch.service";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/storefront/product-image";
+import { StaggerGroup, StaggerItem } from "@/components/storefront/motion/animated-section";
 import { CategoryService } from "@/services/category.service";
 
 export default function CartPage() {
@@ -19,9 +20,9 @@ export default function CartPage() {
 
   if (lines.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-2xl px-4 py-24 text-center">
         <ShoppingCart className="mx-auto size-10 text-muted-foreground" />
-        <h1 className="mt-4 text-xl font-semibold">Your cart is empty</h1>
+        <h1 className="mt-4 font-heading text-2xl font-medium">Your cart is empty</h1>
         <p className="mt-1 text-sm text-muted-foreground">Add some products to get started.</p>
         <Button className="mt-6" render={<Link href="/shop" />}>
           Browse the shop
@@ -31,28 +32,28 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Your cart</h1>
-      <p className="text-sm text-muted-foreground mt-1">
+    <div className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="font-heading text-3xl font-medium tracking-tight">Your cart</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
         {cartCount} item{cartCount === 1 ? "" : "s"}
         {branchName && <> · shipping from {branchName}</>}
       </p>
 
-      <div className="mt-6 divide-y rounded-lg border">
+      <StaggerGroup className="mt-8 divide-y divide-border rounded-2xl border border-border bg-card">
         {lines.map((line) => (
-          <div key={line.product.id} className="flex items-center gap-4 p-4">
+          <StaggerItem key={line.product.id} className="flex items-center gap-4 p-4">
             <ProductImage
               categoryName={categories.find((c) => c.id === line.product.categoryId)?.name}
               className="size-16 shrink-0"
               iconClassName="size-6"
             />
             <div className="min-w-0 flex-1">
-              <Link href={`/product/${line.product.id}`} className="font-medium text-sm hover:underline">
+              <Link href={`/product/${line.product.id}`} className="text-sm font-medium hover:text-primary">
                 {line.product.name}
               </Link>
-              <div className="text-xs text-muted-foreground mt-0.5">৳{line.product.price.toLocaleString()} each</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">৳{line.product.price.toLocaleString()} each</div>
             </div>
-            <div className="flex items-center rounded-lg border">
+            <div className="flex items-center rounded-xl border border-border">
               <Button variant="ghost" size="icon-sm" onClick={() => setQty(line.product.id, line.qty - 1)}>
                 <Minus className="size-3.5" />
               </Button>
@@ -72,16 +73,16 @@ export default function CartPage() {
             <Button variant="ghost" size="icon-sm" onClick={() => removeFromCart(line.product.id)} aria-label="Remove">
               <Trash2 className="size-3.5 text-destructive" />
             </Button>
-          </div>
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
 
-      <div className="mt-6 flex items-center justify-between rounded-lg border bg-card p-4">
+      <div className="mt-6 flex items-center justify-between rounded-2xl border border-border bg-card p-5">
         <div>
           <div className="text-sm text-muted-foreground">Subtotal</div>
-          <div className="text-2xl font-bold">৳{cartTotal.toLocaleString()}</div>
+          <div className="text-2xl font-semibold">৳{cartTotal.toLocaleString()}</div>
         </div>
-        <Button size="lg" render={<Link href="/checkout" />}>
+        <Button size="lg" className="shadow-lg shadow-primary/20" render={<Link href="/checkout" />}>
           Proceed to checkout
         </Button>
       </div>
