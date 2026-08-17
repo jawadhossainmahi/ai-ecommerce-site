@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
-import { Store, Search, Heart, ShoppingCart, Menu, User as UserIcon, LogOut, LayoutDashboard } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Store, Heart, Menu, User as UserIcon, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
+import { useScrolled } from "@/components/storefront/motion/use-scrolled";
+import { CartDrawer } from "@/components/storefront/cart-drawer";
+import { SearchOverlay } from "@/components/storefront/search-overlay";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -29,9 +31,10 @@ const NAV_LINKS = [
 
 export function SiteHeader() {
   const { user, logout } = useAuth();
-  const { cartCount, wishlist } = useCart();
+  const { wishlist } = useCart();
   const pathname = usePathname();
-  const router = useRouter();
+  const scrolled = useScrolled();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const initials = useMemo(
     () =>
@@ -46,14 +49,19 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/80">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <Sheet>
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
+      <div
+        className={cn(
+          "mx-auto flex max-w-6xl items-center gap-2 rounded-2xl border border-border bg-card/70 px-3 shadow-sm backdrop-blur-xl transition-all duration-300 supports-backdrop-filter:bg-card/60",
+          scrolled ? "h-13 shadow-md shadow-black/5" : "h-16"
+        )}
+      >
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
           <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" />}>
             <Menu className="size-5" />
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0">
-            <SheetTitle className="flex h-14 items-center gap-2 border-b px-4">
+          <SheetContent side="left" className="w-64 gap-0 p-0">
+            <SheetTitle className="flex h-14 items-center gap-2 border-b border-border px-4 font-heading">
               <Store className="size-5 text-primary" />
               CommerceFlow
             </SheetTitle>
@@ -62,8 +70,9 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
                   className={cn(
-                    "flex items-center rounded-md px-3 py-2 text-sm hover:bg-muted",
+                    "flex items-center rounded-lg px-3 py-2 text-sm hover:bg-muted",
                     pathname === item.href ? "bg-muted font-medium" : "text-muted-foreground"
                   )}
                 >
@@ -74,20 +83,20 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex items-center gap-2 font-semibold shrink-0">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-heading font-medium">
           <Store className="size-5 text-primary" />
           <span className="hidden sm:inline">CommerceFlow</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1 ml-2">
+        <nav className="ml-2 hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm transition-colors",
+                "rounded-full px-3 py-1.5 text-sm transition-colors",
                 pathname === item.href
-                  ? "text-foreground font-medium"
+                  ? "bg-accent font-medium text-accent-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -96,39 +105,19 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = new FormData(e.currentTarget).get("q");
-            router.push(`/shop${q ? `?q=${encodeURIComponent(String(q))}` : ""}`);
-          }}
-          className="hidden flex-1 sm:flex max-w-sm ml-2"
-        >
-          <div className="relative w-full">
-            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input name="q" placeholder="Search products…" className="pl-8" />
-          </div>
-        </form>
+        <div className="flex-1" />
 
-        <div className="flex-1 md:hidden" />
-
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex shrink-0 items-center gap-0.5">
+          <SearchOverlay />
           <Button variant="ghost" size="icon" render={<Link href="/wishlist" />} className="relative" aria-label="Wishlist">
             <Heart className="size-4" />
             {wishlist.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[0.6rem] text-primary-foreground">
+              <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[0.6rem] text-primary-foreground">
                 {wishlist.length}
               </span>
             )}
           </Button>
-          <Button variant="ghost" size="icon" render={<Link href="/cart" />} className="relative" aria-label="Cart">
-            <ShoppingCart className="size-4" />
-            {cartCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[0.6rem] text-primary-foreground">
-                {cartCount}
-              </span>
-            )}
-          </Button>
+          <CartDrawer />
           <ThemeToggle />
 
           {user ? (
@@ -142,7 +131,7 @@ export function SiteHeader() {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>
                     <div className="font-medium">{user.name}</div>
-                    <div className="text-xs text-muted-foreground font-normal">{user.email}</div>
+                    <div className="text-xs font-normal text-muted-foreground">{user.email}</div>
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
@@ -163,7 +152,7 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button size="sm" render={<Link href="/login" />}>
+            <Button size="sm" className="ml-1" render={<Link href="/login" />}>
               Sign in
             </Button>
           )}
