@@ -396,7 +396,74 @@ Commits (all local, not pushed, one per section per request):
 - feat: add CommerceFlow Assistant widget for customers and staff
 
 =======================================================
-13. NOT DONE YET
+13. PRODUCT PAGE ZOOM/COLORS + SUPPORT-AGENT ASSISTANT (2026-07-28)
+=======================================================
+User asked for three things in one pass: (1) a more "customer
+attractive"/"futuristic" product page with color variants and
+hover-to-zoom, (2) the assistant turned into a real support agent that
+knows all product details and, when it can't find something, asks the
+shopper for permission before reporting it to admin, (3) more
+animation/motion polish across the storefront. Also asked directly
+whether any AI API key was needed -- told them no, everything below is
+self-powered by design (same commitment as the first assistant pass).
+
+- Product detail page: ProductZoomImage (cursor-tracked hover-zoom,
+  transform-origin follows the pointer) and color swatches
+  (product-variants.ts -- presentational-only per-category palette,
+  since there's no real variant data or photography to swap; selecting
+  a color tints the tile). ProductImage gained a `style` passthrough
+  for this.
+- ProductCard (used everywhere: home, shop, wishlist, related
+  products) gained hover-lift + border glow + image zoom; home hero
+  got drifting gradient-orb decoration + entrance animation + a
+  staggered category-tile fade-in, all via tw-animate-css (already a
+  dependency, no new library, no shadcn token changes so the dashboard
+  is unaffected).
+- Assistant became a real support agent: findProductMatch() in
+  assistant-engine.ts answers "do you have X" questions by scoring
+  significant words against product names; when nothing matches (and
+  it's a genuine ask, not small talk or a budget/category filter that
+  legitimately came up empty), the widget offers explicit Yes/No
+  "report this to our team?" buttons -- nothing is ever reported
+  without the shopper agreeing. New AssistantReport entity follows the
+  same Type -> Contract -> Repository -> Service layering as every
+  other entity. New /dashboard/assistant-reports page (Super Admin/
+  Branch Admin/Manager) lists what shoppers asked for that the store
+  couldn't answer, with a "Mark resolved" action -- the actual
+  "admin can preview what's needed" half of the request. Widget also
+  got the motion polish: message entrance animation, pulsing ring +
+  gradient header, animated typing indicator.
+
+Verified with a real headless-browser run this time (Playwright --
+chromium-cli wasn't available in this environment, so `npx playwright
+install chromium` + a driver script instead), not just curl/code
+review, and it caught two real bugs the review pass missed:
+1. Free text with no recognized budget/category (e.g. "do you sell a
+   quantum hoverboard") was silently falling through to generic
+   "popular picks" instead of the report prompt, because
+   recommendProducts({}) always returns something when unfiltered.
+   Fixed by routing quick-action chips ("Surprise me") through that
+   path explicitly and requiring a real filter or a product match
+   before ever calling recommendProducts unfiltered from free text.
+2. Selecting a light color swatch (white/silver) recolored the product
+   icon to the point of being invisible against the light-mode tile.
+   Fixed by tinting the tile *background* via
+   color-mix(in oklch, ...) against --muted instead of recoloring the
+   icon itself.
+Full loop screenshotted end-to-end: guest asks about a nonexistent
+product -> report prompt -> agrees -> confirmation message -> logged
+in as Super Admin -> report appears in /dashboard/assistant-reports ->
+Mark resolved works. Also re-confirmed `tsc --noEmit`, `next build`
+(31 routes), `eslint` (0 new issues), and `vitest run` (22/22) all
+clean after the fixes.
+
+Commits (all local, not pushed, one per section per request):
+- feat: add color swatches and cursor-zoom to the product detail page
+- feat: add hover animations to product cards and the home hero
+- feat: turn the assistant into a support agent with a report-to-admin flow
+
+=======================================================
+14. NOT DONE YET
 =======================================================
 - Login page polish / real auth flow review (existing login page is
   already reasonably solid -- demo account picker, guest storefront
@@ -405,14 +472,17 @@ Commits (all local, not pushed, one per section per request):
   (tables -> cards on small screens); the dashboard sidebar/topbar
   mobile nav already works via a Sheet, this is specifically about
   wide tables on narrow viewports
-- Storefront: not yet checked in a real browser at small viewport
-  widths, only curl'd for 200s -- worth an actual mobile pass too
+- Storefront: not checked at small (mobile) viewport widths yet --
+  the Playwright run so far only used a 1280x900 desktop viewport
 - Role-based feature flags, CSV export beyond orders (stretch goals)
 - No guest cart/order migration on login (if a guest adds items then
   signs in, the cart persists in localStorage as-is, which is fine,
   but there's no "merge into my account" concept beyond that)
-- Assistant widget has not been driven in a real browser (only curl'd
-  and code-reviewed) -- worth clicking through the chat flow manually,
-  and testing with a real ANTHROPIC_API_KEY or OPENAI_API_KEY set to
-  confirm the AI-enhancement branch actually renders the sparkle-noted
-  reply, not just the graceful-fallback path
+- Color swatches are presentational only -- they don't affect price,
+  stock, or SKU, since the data model has no real per-color variant
+  data. If real product photography/variants are ever added, this is
+  the place that would need to become data-backed.
+- Assistant AI-enhancement branch (the optional /api/assistant call)
+  still hasn't been exercised with a real ANTHROPIC_API_KEY or
+  OPENAI_API_KEY configured -- only the graceful-fallback (no key)
+  path has been verified live.
