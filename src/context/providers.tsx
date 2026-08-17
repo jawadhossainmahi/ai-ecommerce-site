@@ -15,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <BranchProvider>
           <CartProvider>
             {children}
-            <Toaster richColors position="top-right" />
+            <Toaster richColors position="top-right" offset={{ top: "88px" }} />
             <AssistantWidget />
           </CartProvider>
         </BranchProvider>
