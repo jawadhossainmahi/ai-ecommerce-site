@@ -9,8 +9,9 @@ import { CategoryService } from "@/services/category.service";
 import { BranchService } from "@/services/branch.service";
 import { useCart } from "@/context/cart-context";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { ProductImage } from "@/components/storefront/product-image";
+import { ProductZoomImage } from "@/components/storefront/product-zoom-image";
 import { ProductCard } from "@/components/storefront/product-card";
+import { getColorOptions } from "@/lib/product-variants";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const { toggleWishlist, isWishlisted } = useCart();
   const addToCart = useAddToCart();
   const [qty, setQty] = useState(1);
+
+  const categoryName = product ? categories.find((c) => c.id === product.categoryId)?.name : undefined;
+  const colorOptions = useMemo(() => getColorOptions(categoryName), [categoryName]);
+  const [selectedColor, setSelectedColor] = useState(0);
 
   const related = useMemo(() => {
     if (!product) return [];
@@ -45,9 +50,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     );
   }
 
-  const categoryName = categories.find((c) => c.id === product.categoryId)?.name;
   const branchName = branches.find((b) => b.id === product.branchId)?.name;
   const wishlisted = isWishlisted(product.id);
+  const activeColor = colorOptions[selectedColor];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -59,8 +64,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <span className="text-foreground">{product.name}</span>
       </nav>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <ProductImage categoryName={categoryName} className="aspect-square w-full" iconClassName="size-20" />
+      <div className="grid animate-in gap-8 fade-in-0 duration-500 md:grid-cols-2">
+        <ProductZoomImage categoryName={categoryName} tint={activeColor?.hex} className="aspect-square w-full" />
 
         <div>
           {branchName && <Badge variant="outline">{branchName}</Badge>}
@@ -69,6 +74,29 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <p className="mt-4 text-3xl font-bold">৳{product.price.toLocaleString()}</p>
 
           <p className="mt-4 text-sm text-muted-foreground leading-relaxed">{product.description}</p>
+
+          {colorOptions.length > 0 && (
+            <div className="mt-5">
+              <p className="text-sm font-medium">
+                Color <span className="font-normal text-muted-foreground">— {activeColor?.name}</span>
+              </p>
+              <div className="mt-2 flex gap-2">
+                {colorOptions.map((color, i) => (
+                  <button
+                    key={color.name}
+                    type="button"
+                    aria-label={color.name}
+                    onClick={() => setSelectedColor(i)}
+                    className={cn(
+                      "size-8 rounded-full border-2 transition-all hover:scale-110",
+                      selectedColor === i ? "border-primary ring-2 ring-primary/30 ring-offset-2 ring-offset-background" : "border-border"
+                    )}
+                    style={{ backgroundColor: color.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           <p className={cn("mt-4 text-sm", product.stock > 0 ? "text-muted-foreground" : "text-destructive")}>
             {product.stock > 0 ? `${product.stock} in stock at ${branchName}` : "Out of stock at this branch"}
