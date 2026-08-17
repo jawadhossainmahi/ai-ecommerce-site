@@ -38,7 +38,10 @@ export function ProductZoomImage({
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onMouseMove={handleMouseMove}
-      className={cn("relative cursor-zoom-in overflow-hidden rounded-xl border", className)}
+      className={cn(
+        "relative cursor-zoom-in overflow-hidden rounded-3xl border border-border shadow-xl shadow-black/5 ring-1 ring-foreground/5",
+        className
+      )}
     >
       <div
         className="h-full w-full transition-transform duration-200 ease-out"

@@ -1,13 +1,6 @@
 import type { CSSProperties } from "react";
-import { Footprints, Cpu, Shirt, ShoppingBasket, Package, type LucideIcon } from "lucide-react";
+import { getCategoryIcon } from "@/lib/category-visuals";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Footwear: Footprints,
-  Electronics: Cpu,
-  Apparel: Shirt,
-  Groceries: ShoppingBasket,
-};
 
 /** No seed product ships an imageUrl, so every listing renders this icon tile instead. */
 export function ProductImage({
@@ -22,16 +15,20 @@ export function ProductImage({
   /** Overrides the icon/tint color (e.g. a selected color swatch) — inline so it beats the text-muted-foreground class. */
   style?: CSSProperties;
 }) {
-  const Icon = (categoryName && CATEGORY_ICONS[categoryName]) || Package;
+  const Icon = getCategoryIcon(categoryName);
   return (
     <div
       style={style}
       className={cn(
-        "flex items-center justify-center bg-muted text-muted-foreground rounded-lg transition-colors duration-300",
+        "relative flex items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-muted to-muted/60 text-muted-foreground transition-colors duration-300",
         className
       )}
     >
-      <Icon className={cn("size-10 opacity-40", iconClassName)} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,color-mix(in_oklch,var(--accent-glow),transparent_82%),transparent_70%)]"
+      />
+      <Icon className={cn("relative size-10 opacity-40", iconClassName)} strokeWidth={1.5} />
     </div>
   );
 }
