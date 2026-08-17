@@ -24,18 +24,21 @@ export function ProductCard({
   const wishlisted = isWishlisted(product.id);
 
   return (
-    <div className="group relative rounded-lg border bg-card overflow-hidden flex flex-col">
+    <div className="group relative flex flex-col overflow-hidden rounded-lg border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <button
         type="button"
         onClick={() => toggleWishlist(product)}
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
         className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-background/80 backdrop-blur hover:bg-background"
       >
-        <Heart className={cn("size-4", wishlisted && "fill-destructive text-destructive")} />
+        <Heart className={cn("size-4 transition-transform", wishlisted && "fill-destructive text-destructive scale-110")} />
       </button>
 
-      <Link href={`/product/${product.id}`} className="block">
-        <ProductImage categoryName={categoryName} className="aspect-square w-full rounded-none" />
+      <Link href={`/product/${product.id}`} className="block overflow-hidden">
+        <ProductImage
+          categoryName={categoryName}
+          className="aspect-square w-full rounded-none transition-transform duration-500 group-hover:scale-110"
+        />
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-3">
@@ -52,7 +55,13 @@ export function ProductCard({
           {product.stock <= 0 ? (
             <span className="text-xs text-destructive">Out of stock</span>
           ) : (
-            <Button size="icon-sm" variant="outline" onClick={() => addToCart(product)} aria-label="Add to cart">
+            <Button
+              size="icon-sm"
+              variant="outline"
+              onClick={() => addToCart(product)}
+              aria-label="Add to cart"
+              className="transition-transform hover:scale-110"
+            >
               <ShoppingCart className="size-3.5" />
             </Button>
           )}
