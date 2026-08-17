@@ -142,6 +142,71 @@ export function getBusinessInsights(branchId?: number): {
   return { bestSellers, attention: attention.slice(0, 6) };
 }
 
+const MATCH_STOPWORDS = new Set([
+  "do",
+  "you",
+  "have",
+  "has",
+  "is",
+  "are",
+  "the",
+  "a",
+  "an",
+  "in",
+  "stock",
+  "any",
+  "i",
+  "want",
+  "need",
+  "looking",
+  "for",
+  "to",
+  "buy",
+  "get",
+  "of",
+  "my",
+  "me",
+  "please",
+  "can",
+  "your",
+  "store",
+  "shop",
+  "hello",
+  "hey",
+  "thanks",
+  "thank",
+  "yes",
+  "okay",
+  "good",
+  "there",
+  "morning",
+  "evening",
+]);
+
+/** Significant (non-stopword, length >= 3) words extracted from free text — shared by matching and the "was this a real query" check. */
+export function significantWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !MATCH_STOPWORDS.has(w));
+}
+
+/** Best-effort product lookup by name for the assistant's "do you have X" style questions. */
+export function findProductMatch(query: string): Product | undefined {
+  const words = significantWords(query);
+  if (words.length === 0) return undefined;
+
+  const products = ProductService.getProducts().filter((p) => p.status === "active");
+  let best: { product: Product; score: number } | undefined;
+  for (const product of products) {
+    const name = product.name.toLowerCase();
+    const score = words.reduce((sum, w) => sum + (name.includes(w) ? 1 : 0), 0);
+    if (score > 0 && (!best || score > best.score)) best = { product, score };
+  }
+  return best && best.score >= Math.ceil(words.length / 2) ? best.product : undefined;
+}
+
 export function getWelcomeMessage(user: Session | null): string {
   if (!user) return "Hi there! I'm the CommerceFlow Assistant. Tell me your budget or what you're looking for and I'll find the right product for you.";
   if (user.role === "customer") {

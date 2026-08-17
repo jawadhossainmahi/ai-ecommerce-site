@@ -9,8 +9,10 @@ import purchasesSeed from "@/data/purchases.json";
 import transfersSeed from "@/data/inventory_transfers.json";
 import activityLogsSeed from "@/data/activity_logs.json";
 import staffSeed from "@/data/staff.json";
+import assistantReportsSeed from "@/data/assistant_reports.json";
 import type {
   ActivityLog,
+  AssistantReport,
   Branch,
   Category,
   Customer,
@@ -45,6 +47,7 @@ interface Snapshot {
   transfers: InventoryTransfer[];
   activityLogs: ActivityLog[];
   staff: Staff[];
+  assistantReports: AssistantReport[];
 }
 
 function seedSnapshot(): Snapshot {
@@ -60,6 +63,7 @@ function seedSnapshot(): Snapshot {
     transfers: structuredClone(transfersSeed) as InventoryTransfer[],
     activityLogs: structuredClone(activityLogsSeed) as ActivityLog[],
     staff: structuredClone(staffSeed) as Staff[],
+    assistantReports: structuredClone(assistantReportsSeed) as AssistantReport[],
   };
 }
 
@@ -123,6 +127,9 @@ export const db = {
   },
   get staff() {
     return load().staff;
+  },
+  get assistantReports() {
+    return load().assistantReports;
   },
   save() {
     persist();

@@ -19,6 +19,7 @@ import {
   Warehouse,
   ArrowLeftRight,
   ScrollText,
+  MessageCircleQuestion,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +54,7 @@ export const roleNav: Record<Role, NavItem[]> = {
     { label: "Customers", href: "/dashboard/customers", icon: Users },
     { label: "Users", href: "/dashboard/users", icon: UserCog },
     { label: "Inventory", href: "/dashboard/inventory", icon: Boxes },
+    { label: "Assistant Reports", href: "/dashboard/assistant-reports", icon: MessageCircleQuestion },
     { label: "Reports", href: "/dashboard/reports", icon: FileText },
     { label: "Activity Log", href: "/dashboard/activity-log", icon: ScrollText },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
@@ -65,6 +67,7 @@ export const roleNav: Record<Role, NavItem[]> = {
     { label: "Customers", href: "/dashboard/customers", icon: Users },
     { label: "Inventory", href: "/dashboard/inventory", icon: Boxes },
     { label: "Staff", href: "/dashboard/staff", icon: UserCog },
+    { label: "Assistant Reports", href: "/dashboard/assistant-reports", icon: MessageCircleQuestion },
     { label: "Reports", href: "/dashboard/reports", icon: FileText },
     { label: "Activity Log", href: "/dashboard/activity-log", icon: ScrollText },
     { label: "Settings", href: "/dashboard/settings", icon: Settings },
@@ -75,6 +78,7 @@ export const roleNav: Record<Role, NavItem[]> = {
     { label: "Inventory", href: "/dashboard/inventory", icon: Boxes },
     { label: "Staff Schedule", href: "/dashboard/staff", icon: CalendarClock },
     { label: "Customers", href: "/dashboard/customers", icon: Users },
+    { label: "Assistant Reports", href: "/dashboard/assistant-reports", icon: MessageCircleQuestion },
   ],
   cashier: [
     { label: "POS", href: "/dashboard/pos", icon: ScanLine },
@@ -116,6 +120,7 @@ const ROUTE_ROLES: Record<string, Role[]> = {
   "/dashboard/suppliers": ["super_admin", "branch_admin", "inventory_manager"],
   "/dashboard/transfers": ["super_admin", "branch_admin", "inventory_manager"],
   "/dashboard/activity-log": ["super_admin", "branch_admin"],
+  "/dashboard/assistant-reports": ["super_admin", "branch_admin", "manager"],
 };
 
 export function canAccessRoute(role: Role, pathname: string): boolean {

@@ -1,5 +1,6 @@
 import type {
   ActivityLog,
+  AssistantReport,
   Branch,
   Category,
   Customer,
@@ -91,4 +92,10 @@ export interface IStaffRepository {
   findAll(branchId?: number): Staff[];
   create(data: Omit<Staff, "id">): Staff;
   update(id: number, data: Partial<Staff>): Staff | undefined;
+}
+
+export interface IAssistantReportRepository {
+  findAll(branchId?: number): AssistantReport[];
+  create(data: Omit<AssistantReport, "id" | "createdAt" | "status">): AssistantReport;
+  resolve(id: number): AssistantReport | undefined;
 }

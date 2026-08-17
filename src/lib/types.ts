@@ -134,6 +134,18 @@ export interface Purchase {
   createdAt: string;
 }
 
+export type AssistantReportStatus = "open" | "resolved";
+
+export interface AssistantReport {
+  id: number;
+  branchId: number | null;
+  productQuery: string;
+  customerName: string | null;
+  customerEmail: string | null;
+  status: AssistantReportStatus;
+  createdAt: string;
+}
+
 export interface ActivityLog {
   id: number;
   branchId: number | null;
