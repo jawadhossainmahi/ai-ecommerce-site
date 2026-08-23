@@ -4,29 +4,29 @@ import { ActivityLogService } from "@/services/activity-log.service";
 import type { Purchase, PurchaseItem, Session } from "@/lib/types";
 
 export const PurchaseService = {
-  getPurchases(branchId?: number): Purchase[] {
+  getPurchases(branchId?: number): Promise<Purchase[]> {
     return PurchaseRepository.findAll(branchId);
   },
-  createPurchase(
+  async createPurchase(
     input: { branchId: number; supplierId: number; items: PurchaseItem[] },
     actor: Session
-  ): Purchase {
+  ): Promise<Purchase> {
     const total = input.items.reduce((sum, item) => sum + item.cost * item.qty, 0);
-    const purchase = PurchaseRepository.create({
+    const purchase = await PurchaseRepository.create({
       branchId: input.branchId,
       supplierId: input.supplierId,
       items: input.items,
       status: "pending",
       total,
     });
-    ActivityLogService.log(actor, "created purchase order", "purchase", purchase.id);
+    await ActivityLogService.log(actor, "created purchase order", "purchase", purchase.id);
     return purchase;
   },
-  receivePurchase(purchase: Purchase, actor: Session): void {
+  async receivePurchase(purchase: Purchase, actor: Session): Promise<void> {
     for (const item of purchase.items) {
-      ProductRepository.adjustStock(item.productId, item.qty);
+      await ProductRepository.adjustStock(item.productId, item.qty);
     }
-    PurchaseRepository.updateStatus(purchase.id, "received");
-    ActivityLogService.log(actor, "received purchase order", "purchase", purchase.id);
+    await PurchaseRepository.updateStatus(purchase.id, "received");
+    await ActivityLogService.log(actor, "received purchase order", "purchase", purchase.id);
   },
 };

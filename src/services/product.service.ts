@@ -3,32 +3,33 @@ import { ActivityLogService } from "@/services/activity-log.service";
 import type { Product, Session } from "@/lib/types";
 
 export const ProductService = {
-  getProducts(branchId?: number): Product[] {
+  getProducts(branchId?: number): Promise<Product[]> {
     return ProductRepository.findAll(branchId);
   },
-  getProduct(id: number): Product | undefined {
+  getProduct(id: number): Promise<Product | undefined> {
     return ProductRepository.findById(id);
   },
-  getLowStock(branchId?: number): Product[] {
-    return ProductRepository.findAll(branchId).filter((p) => p.stock <= p.lowStockThreshold);
+  async getLowStock(branchId?: number): Promise<Product[]> {
+    const products = await ProductRepository.findAll(branchId);
+    return products.filter((p) => p.stock <= p.lowStockThreshold);
   },
-  createProduct(data: Omit<Product, "id" | "createdAt">, actor: Session): Product {
-    const product = ProductRepository.create(data);
-    ActivityLogService.log(actor, "created product", "product", product.id);
+  async createProduct(data: Omit<Product, "id" | "createdAt">, actor: Session): Promise<Product> {
+    const product = await ProductRepository.create(data);
+    await ActivityLogService.log(actor, "created product", "product", product.id);
     return product;
   },
-  updateProduct(id: number, data: Partial<Product>, actor: Session): Product | undefined {
-    const product = ProductRepository.update(id, data);
-    if (product) ActivityLogService.log(actor, "updated product", "product", id);
+  async updateProduct(id: number, data: Partial<Product>, actor: Session): Promise<Product | undefined> {
+    const product = await ProductRepository.update(id, data);
+    if (product) await ActivityLogService.log(actor, "updated product", "product", id);
     return product;
   },
-  adjustStock(id: number, delta: number, actor: Session): Product | undefined {
-    const product = ProductRepository.adjustStock(id, delta);
-    if (product) ActivityLogService.log(actor, "adjusted stock", "product", id);
+  async adjustStock(id: number, delta: number, actor: Session): Promise<Product | undefined> {
+    const product = await ProductRepository.adjustStock(id, delta);
+    if (product) await ActivityLogService.log(actor, "adjusted stock", "product", id);
     return product;
   },
-  removeProduct(id: number, actor: Session): void {
-    ProductRepository.remove(id);
-    ActivityLogService.log(actor, "removed product", "product", id);
+  async removeProduct(id: number, actor: Session): Promise<void> {
+    await ProductRepository.remove(id);
+    await ActivityLogService.log(actor, "removed product", "product", id);
   },
 };

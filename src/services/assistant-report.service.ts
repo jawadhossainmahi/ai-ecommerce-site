@@ -2,13 +2,13 @@ import { AssistantReportRepository } from "@/repositories/assistant-report.repos
 import type { AssistantReport } from "@/lib/types";
 
 export const AssistantReportService = {
-  getReports(branchId?: number): AssistantReport[] {
+  getReports(branchId?: number): Promise<AssistantReport[]> {
     return AssistantReportRepository.findAll(branchId);
   },
-  createReport(data: Omit<AssistantReport, "id" | "createdAt" | "status">): AssistantReport {
+  createReport(data: Omit<AssistantReport, "id" | "createdAt" | "status">): Promise<AssistantReport> {
     return AssistantReportRepository.create(data);
   },
-  resolveReport(id: number): AssistantReport | undefined {
+  resolveReport(id: number): Promise<AssistantReport | undefined> {
     return AssistantReportRepository.resolve(id);
   },
 };
