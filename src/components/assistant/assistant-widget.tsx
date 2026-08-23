@@ -104,7 +104,7 @@ export function AssistantWidget() {
     }
   }
 
-  function handleSend(raw: string) {
+  async function handleSend(raw: string) {
     const text = raw.trim();
     if (!text || busy) return;
 
@@ -113,7 +113,7 @@ export function AssistantWidget() {
     setBusy(true);
 
     if (isStaff) {
-      const intent = parseCustomerMessage(text);
+      const intent = await parseCustomerMessage(text);
 
       // Only surface business data when it was actually asked for -- a greeting or an
       // unrelated message ("hi there", "looking for dress") should get a reply in kind,
@@ -134,7 +134,7 @@ export function AssistantWidget() {
         return;
       }
 
-      const { bestSellers, attention } = getBusinessInsights(branchId);
+      const { bestSellers, attention } = await getBusinessInsights(branchId);
       const showAttention = intent.wantsAttention;
       const showBestSellers = intent.wantsBestSellers;
       setMessages((prev) => [
@@ -164,7 +164,7 @@ export function AssistantWidget() {
     // want general recommendations -- never a product-lookup or report prompt.
     const isQuickAction = quickActions.includes(text);
     if (isQuickAction) {
-      const intent = parseCustomerMessage(text);
+      const intent = await parseCustomerMessage(text);
       const label = intent.categoryName
         ? intent.categoryName
         : intent.budget != null
@@ -178,7 +178,7 @@ export function AssistantWidget() {
 
     // Free-typed text: first try to answer a specific "do you have X" style question --
     // a single specific product should open its own page, not a card buried in the chat.
-    const matched = findProductMatch(text);
+    const matched = await findProductMatch(text);
     if (matched) {
       setMessages((prev) => [
         ...prev,
@@ -190,7 +190,7 @@ export function AssistantWidget() {
       return;
     }
 
-    const intent = parseCustomerMessage(text);
+    const intent = await parseCustomerMessage(text);
     if (intent.budget != null || intent.categoryName != null) {
       const label =
         intent.categoryName && intent.budget != null
@@ -217,10 +217,10 @@ export function AssistantWidget() {
     setBusy(false);
   }
 
-  function handleReportDecision(messageId: string, query: string, agree: boolean) {
+  async function handleReportDecision(messageId: string, query: string, agree: boolean) {
     setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, reportPrompt: { query, resolved: true } } : m)));
     if (agree) {
-      AssistantReportService.createReport({
+      await AssistantReportService.createReport({
         branchId: branchId ?? null,
         productQuery: query,
         customerName: user?.role === "customer" ? user.name : null,

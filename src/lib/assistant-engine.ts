@@ -15,9 +15,10 @@ export interface ProductRecommendation {
   reason: string;
 }
 
-function salesByProduct(branchId?: number): Map<number, { qty: number; revenue: number }> {
+async function salesByProduct(branchId?: number): Promise<Map<number, { qty: number; revenue: number }>> {
   const map = new Map<number, { qty: number; revenue: number }>();
-  for (const order of OrderService.getOrders(branchId)) {
+  const orders = await OrderService.getOrders(branchId);
+  for (const order of orders) {
     if (order.status === "Cancelled") continue;
     for (const item of order.items) {
       const entry = map.get(item.productId) ?? { qty: 0, revenue: 0 };
@@ -29,17 +30,18 @@ function salesByProduct(branchId?: number): Map<number, { qty: number; revenue: 
   return map;
 }
 
-export function recommendProducts(params: {
+export async function recommendProducts(params: {
   budget?: number;
   categoryName?: string;
   limit?: number;
-}): ProductRecommendation[] {
+}): Promise<ProductRecommendation[]> {
   const { budget, categoryName, limit = 4 } = params;
 
-  const categories = CategoryService.getCategories();
+  const categories = await CategoryService.getCategories();
   const categoryById = new Map(categories.map((c) => [c.id, c.name]));
 
-  let products = ProductService.getProducts().filter((p) => p.status === "active" && p.stock > 0);
+  const allProducts = await ProductService.getProducts();
+  let products = allProducts.filter((p) => p.status === "active" && p.stock > 0);
 
   if (categoryName) {
     const wanted = categoryName.toLowerCase();
@@ -47,7 +49,7 @@ export function recommendProducts(params: {
     if (matches.length > 0) products = matches;
   }
 
-  const sales = salesByProduct();
+  const sales = await salesByProduct();
   const withinBudget = budget != null ? products.filter((p) => p.price <= budget) : products;
   const pool = withinBudget.length > 0 ? withinBudget : products;
   const fellBackOnBudget = budget != null && withinBudget.length === 0 && products.length > 0;
@@ -92,12 +94,13 @@ export interface AttentionInsight {
   severity: "high" | "medium";
 }
 
-export function getBusinessInsights(branchId?: number): {
+export async function getBusinessInsights(branchId?: number): Promise<{
   bestSellers: BestSellerInsight[];
   attention: AttentionInsight[];
-} {
-  const products = ProductService.getProducts(branchId).filter((p) => p.status === "active");
-  const sales = salesByProduct(branchId);
+}> {
+  const allProducts = await ProductService.getProducts(branchId);
+  const products = allProducts.filter((p) => p.status === "active");
+  const sales = await salesByProduct(branchId);
 
   const bestSellers = products
     .map((product) => ({
@@ -199,11 +202,12 @@ export function significantWords(text: string): string[] {
  * for my brother") still confidently resolves to "Cotton Crew T-Shirt" instead of diluting
  * below threshold and falling back to a generic category browse.
  */
-export function findProductMatch(query: string): Product | undefined {
+export async function findProductMatch(query: string): Promise<Product | undefined> {
   const queryWords = new Set(significantWords(query));
   if (queryWords.size === 0) return undefined;
 
-  const products = ProductService.getProducts().filter((p) => p.status === "active");
+  const allProducts = await ProductService.getProducts();
+  const products = allProducts.filter((p) => p.status === "active");
   let best: { product: Product; coverage: number; matched: number } | undefined;
   for (const product of products) {
     const nameWords = significantWords(product.name);
