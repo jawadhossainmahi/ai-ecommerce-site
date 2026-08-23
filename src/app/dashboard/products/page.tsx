@@ -7,12 +7,14 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductService } from "@/services/product.service";
 import { CategoryService } from "@/services/category.service";
 import type { Product, ProductStatus } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { DataTable } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ProductImageUploader } from "@/components/dashboard/product-image-uploader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,19 +64,14 @@ export default function ProductsPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const products = useMemo(() => ProductService.getProducts(branchId), [branchId, refreshKey]);
+  const { data: products, refresh } = useAsyncData(() => ProductService.getProducts(branchId), [branchId], []);
 
   const formBranchId = editing?.branchId ?? branchId ?? (form.branchId ? Number(form.branchId) : undefined);
-  const categories = useMemo(() => CategoryService.getCategories(formBranchId), [formBranchId]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(formBranchId), [formBranchId], []);
 
   function openCreate() {
     setEditing(null);
@@ -99,7 +96,7 @@ export default function ProductsPage() {
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!user) return;
 
@@ -124,21 +121,22 @@ export default function ProductsPage() {
     };
 
     if (editing) {
-      ProductService.updateProduct(editing.id, payload, user);
+      await ProductService.updateProduct(editing.id, payload, user);
       toast.success("Product updated.");
+      setOpen(false);
     } else {
-      ProductService.createProduct(payload, user);
-      toast.success("Product created.");
+      const created = await ProductService.createProduct(payload, user);
+      toast.success("Product created. Add photos below, then close this dialog.");
+      setEditing(created);
     }
 
-    setOpen(false);
     refresh();
   }
 
-  function handleDelete(product: Product) {
+  async function handleDelete(product: Product) {
     if (!user) return;
     if (!window.confirm(`Delete "${product.name}"? This can't be undone.`)) return;
-    ProductService.removeProduct(product.id, user);
+    await ProductService.removeProduct(product.id, user);
     toast.success("Product deleted.");
     refresh();
   }
@@ -369,6 +367,9 @@ export default function ProductsPage() {
                     />
                   </div>
                 </div>
+
+                {editing && <ProductImageUploader productId={editing.id} />}
+
                 <DialogFooter>
                   <Button type="submit">{editing ? "Save changes" : "Create product"}</Button>
                 </DialogFooter>
