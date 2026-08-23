@@ -114,9 +114,29 @@ export function AssistantWidget() {
 
     if (isStaff) {
       const intent = parseCustomerMessage(text);
+
+      // Only surface business data when it was actually asked for -- a greeting or an
+      // unrelated message ("hi there", "looking for dress") should get a reply in kind,
+      // not a silent dump of best sellers / attention data nobody asked for.
+      if (!intent.wantsBestSellers && !intent.wantsAttention) {
+        const isGreeting = significantWords(text).length === 0;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            role: "assistant",
+            text: isGreeting
+              ? `Hi${user ? ` ${user.name.split(" ")[0]}` : ""}! Ask me for "best sellers" or "what needs attention" and I'll pull the numbers.`
+              : 'I can help with "best sellers" or "what needs attention" for your branch. Try one of those!',
+          },
+        ]);
+        setBusy(false);
+        return;
+      }
+
       const { bestSellers, attention } = getBusinessInsights(branchId);
-      const showAttention = intent.wantsAttention || !intent.wantsBestSellers;
-      const showBestSellers = intent.wantsBestSellers || !intent.wantsAttention;
+      const showAttention = intent.wantsAttention;
+      const showBestSellers = intent.wantsBestSellers;
       setMessages((prev) => [
         ...prev,
         {

@@ -192,19 +192,30 @@ export function significantWords(text: string): string[] {
     .filter((w) => w.length >= 3 && !MATCH_STOPWORDS.has(w));
 }
 
-/** Best-effort product lookup by name for the assistant's "do you have X" style questions. */
+/**
+ * Best-effort product lookup by name for the assistant's "do you have X" style questions.
+ * Confidence is measured as how much of the *product's own name* shows up in the query --
+ * not how much of the query matches the name -- so a full sentence ("I need a cotton shirt
+ * for my brother") still confidently resolves to "Cotton Crew T-Shirt" instead of diluting
+ * below threshold and falling back to a generic category browse.
+ */
 export function findProductMatch(query: string): Product | undefined {
-  const words = significantWords(query);
-  if (words.length === 0) return undefined;
+  const queryWords = new Set(significantWords(query));
+  if (queryWords.size === 0) return undefined;
 
   const products = ProductService.getProducts().filter((p) => p.status === "active");
-  let best: { product: Product; score: number } | undefined;
+  let best: { product: Product; coverage: number; matched: number } | undefined;
   for (const product of products) {
-    const name = product.name.toLowerCase();
-    const score = words.reduce((sum, w) => sum + (name.includes(w) ? 1 : 0), 0);
-    if (score > 0 && (!best || score > best.score)) best = { product, score };
+    const nameWords = significantWords(product.name);
+    if (nameWords.length === 0) continue;
+    const matched = nameWords.filter((w) => queryWords.has(w)).length;
+    if (matched === 0) continue;
+    const coverage = matched / nameWords.length;
+    if (!best || coverage > best.coverage || (coverage === best.coverage && matched > best.matched)) {
+      best = { product, coverage, matched };
+    }
   }
-  return best && best.score >= Math.ceil(words.length / 2) ? best.product : undefined;
+  return best && best.coverage >= 0.5 ? best.product : undefined;
 }
 
 export function getWelcomeMessage(user: Session | null): string {
