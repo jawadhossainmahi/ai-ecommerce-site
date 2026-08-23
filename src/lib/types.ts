@@ -48,6 +48,16 @@ export interface Product {
   createdAt: string;
 }
 
+export interface ProductImage {
+  id: number;
+  productId: number;
+  variantLabel: string | null;
+  url: string;
+  isPrimary: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
 export interface Category {
   id: number;
   branchId: number;
