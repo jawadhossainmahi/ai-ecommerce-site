@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bot,
   Sparkles,
@@ -18,35 +18,25 @@ import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
 import {
-  recommendProducts,
   getBusinessInsights,
   getWelcomeMessage,
   findProductMatch,
   significantWords,
-  type ProductRecommendation,
   type BestSellerInsight,
   type AttentionInsight,
 } from "@/lib/assistant-engine";
 import { parseCustomerMessage } from "@/lib/assistant-nlu";
 import { AssistantReportService } from "@/services/assistant-report.service";
-import { CategoryService } from "@/services/category.service";
-import { BranchService } from "@/services/branch.service";
-import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { ProductImage } from "@/components/storefront/product-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { Product } from "@/lib/types";
 
 interface ChatMessage {
   id: string;
   role: "assistant" | "user";
   text?: string;
-  recommendations?: ProductRecommendation[];
   bestSellers?: BestSellerInsight[];
   attention?: AttentionInsight[];
-  productMatch?: Product;
   reportPrompt?: { query: string; resolved: boolean };
   ai?: boolean;
 }
@@ -58,6 +48,7 @@ function nextId() {
 }
 
 export function AssistantWidget() {
+  const router = useRouter();
   const { user } = useAuth();
   const { selectedBranchId } = useBranch();
   const isStaff = !!user && user.role !== "customer";
@@ -83,6 +74,16 @@ export function AssistantWidget() {
   function handleOpen() {
     setOpen(true);
     ensureWelcome();
+  }
+
+  /** Sends the shopper straight to the real shop search with the resolved filters applied. */
+  function goToShop(params: { categoryName?: string; budget?: number }) {
+    const sp = new URLSearchParams();
+    if (params.categoryName) sp.set("category", params.categoryName);
+    if (params.budget != null) sp.set("maxPrice", String(params.budget));
+    const href = `/shop${sp.toString() ? `?${sp.toString()}` : ""}`;
+    setOpen(false);
+    router.push(href);
   }
 
   async function enhanceWithAi(audience: "customer" | "staff", userText: string, context: string) {
@@ -144,36 +145,40 @@ export function AssistantWidget() {
     const isQuickAction = quickActions.includes(text);
     if (isQuickAction) {
       const intent = parseCustomerMessage(text);
-      const recs = recommendProducts({ budget: intent.budget, categoryName: intent.categoryName });
-      setMessages((prev) => [...prev, { id: nextId(), role: "assistant", recommendations: recs }]);
-      const context =
-        recs.length > 0
-          ? `Recommended products: ${recs.map((r) => `${r.product.name} — ৳${r.product.price} (${r.reason})`).join("; ")}.`
-          : "No matching products in stock right now.";
-      void enhanceWithAi("customer", text, context).finally(() => setBusy(false));
+      const label = intent.categoryName
+        ? intent.categoryName
+        : intent.budget != null
+          ? `everything under ৳${intent.budget.toLocaleString()}`
+          : "our full catalog";
+      setMessages((prev) => [...prev, { id: nextId(), role: "assistant", text: `Taking you to ${label}…` }]);
+      setBusy(false);
+      goToShop({ categoryName: intent.categoryName, budget: intent.budget });
       return;
     }
 
-    // Free-typed text: first try to answer a specific "do you have X" style question.
+    // Free-typed text: first try to answer a specific "do you have X" style question --
+    // a single specific product should open its own page, not a card buried in the chat.
     const matched = findProductMatch(text);
     if (matched) {
-      setMessages((prev) => [...prev, { id: nextId(), role: "assistant", productMatch: matched }]);
-      const context = `Found product: ${matched.name} — ৳${matched.price}, ${
-        matched.stock > 0 ? `${matched.stock} in stock` : "currently out of stock"
-      }.`;
-      void enhanceWithAi("customer", text, context).finally(() => setBusy(false));
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId(), role: "assistant", text: `Found it — taking you to ${matched.name}.` },
+      ]);
+      setBusy(false);
+      setOpen(false);
+      router.push(`/product/${matched.id}`);
       return;
     }
 
     const intent = parseCustomerMessage(text);
     if (intent.budget != null || intent.categoryName != null) {
-      const recs = recommendProducts({ budget: intent.budget, categoryName: intent.categoryName });
-      setMessages((prev) => [...prev, { id: nextId(), role: "assistant", recommendations: recs }]);
-      const context =
-        recs.length > 0
-          ? `Recommended products: ${recs.map((r) => `${r.product.name} — ৳${r.product.price} (${r.reason})`).join("; ")}.`
-          : "No matching products in stock right now.";
-      void enhanceWithAi("customer", text, context).finally(() => setBusy(false));
+      const label =
+        intent.categoryName && intent.budget != null
+          ? `${intent.categoryName} under ৳${intent.budget.toLocaleString()}`
+          : (intent.categoryName ?? `products under ৳${intent.budget!.toLocaleString()}`);
+      setMessages((prev) => [...prev, { id: nextId(), role: "assistant", text: `Here you go — showing ${label}…` }]);
+      setBusy(false);
+      goToShop({ categoryName: intent.categoryName, budget: intent.budget });
       return;
     }
 
@@ -295,9 +300,6 @@ function MessageBubble({
   onReportDecision: (messageId: string, query: string, agree: boolean) => void;
 }) {
   const isUser = message.role === "user";
-  const addToCart = useAddToCart();
-  const categories = useMemo(() => CategoryService.getCategories(), []);
-  const branches = useMemo(() => BranchService.getBranches(), []);
 
   return (
     <div className={cn("flex animate-in fade-in-0 slide-in-from-bottom-2 duration-200", isUser && "justify-end")}>
@@ -312,60 +314,6 @@ function MessageBubble({
             {message.ai && <Sparkles className="mt-0.5 size-3 shrink-0 text-primary" />}
             <span>{message.text}</span>
           </p>
-        )}
-
-        {message.recommendations && message.recommendations.length > 0 && (
-          <div className="mt-2 space-y-2">
-            {message.recommendations.map((rec) => (
-              <Link
-                key={rec.product.id}
-                href={`/product/${rec.product.id}`}
-                className="flex items-center gap-2 rounded-md border bg-card p-2 hover:border-primary/50"
-              >
-                <ProductImage className="size-10 shrink-0" iconClassName="size-4" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-medium">{rec.product.name}</div>
-                  <div className="text-[0.7rem] text-muted-foreground">{rec.reason}</div>
-                </div>
-                <div className="shrink-0 text-xs font-semibold">৳{rec.product.price.toLocaleString()}</div>
-              </Link>
-            ))}
-          </div>
-        )}
-        {message.recommendations && message.recommendations.length === 0 && (
-          <p className="text-xs text-muted-foreground">No matching products in stock right now.</p>
-        )}
-
-        {message.productMatch && (
-          <div className="mt-2 space-y-2 rounded-md border bg-card p-2">
-            <div className="flex items-center gap-2">
-              <ProductImage
-                categoryName={categories.find((c) => c.id === message.productMatch!.categoryId)?.name}
-                className="size-12 shrink-0"
-                iconClassName="size-5"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-medium">{message.productMatch.name}</div>
-                <Badge variant="outline" className="mt-0.5 text-[0.6rem]">
-                  {branches.find((b) => b.id === message.productMatch!.branchId)?.name}
-                </Badge>
-              </div>
-              <div className="shrink-0 text-xs font-semibold">৳{message.productMatch.price.toLocaleString()}</div>
-            </div>
-            <p className="text-[0.7rem] text-muted-foreground">
-              {message.productMatch.stock > 0 ? `${message.productMatch.stock} in stock` : "Out of stock"}
-            </p>
-            <div className="flex gap-1.5">
-              <Button size="sm" variant="outline" className="flex-1" render={<Link href={`/product/${message.productMatch.id}`} />}>
-                View
-              </Button>
-              {message.productMatch.stock > 0 && (
-                <Button size="sm" className="flex-1" onClick={() => addToCart(message.productMatch!)}>
-                  Add to cart
-                </Button>
-              )}
-            </div>
-          </div>
         )}
 
         {message.reportPrompt && (
