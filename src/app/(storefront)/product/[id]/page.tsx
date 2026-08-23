@@ -1,21 +1,24 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import { ProductService } from "@/services/product.service";
+import { ProductImageService } from "@/services/product-image.service";
 import { CategoryService } from "@/services/category.service";
 import { BranchService } from "@/services/branch.service";
 import { useCart } from "@/context/cart-context";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductZoomImage } from "@/components/storefront/product-zoom-image";
 import { ProductCard } from "@/components/storefront/product-card";
 import { SectionHeader } from "@/components/storefront/section-header";
 import { ParallaxLayer } from "@/components/storefront/motion/parallax-layer";
 import { StaggerGroup, StaggerItem } from "@/components/storefront/motion/animated-section";
 import { getColorOptions } from "@/lib/product-variants";
+import type { Product, ProductImage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -24,23 +27,56 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const { id } = use(params);
   const productId = Number(id);
 
-  const product = useMemo(() => ProductService.getProduct(productId), [productId]);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
-  const branches = useMemo(() => BranchService.getBranches(), []);
+  const { data: product } = useAsyncData<Product | undefined>(
+    () => ProductService.getProduct(productId),
+    [productId],
+    undefined
+  );
+  const { data: images } = useAsyncData<ProductImage[]>(
+    () => (Number.isNaN(productId) ? Promise.resolve([]) : ProductImageService.getImages(productId)),
+    [productId],
+    []
+  );
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
   const { toggleWishlist, isWishlisted } = useCart();
   const addToCart = useAddToCart();
   const [qty, setQty] = useState(1);
 
   const categoryName = product ? categories.find((c) => c.id === product.categoryId)?.name : undefined;
-  const colorOptions = useMemo(() => getColorOptions(categoryName), [categoryName]);
+
+  // Real uploaded images take priority. Distinct non-null variant labels become the
+  // selector; a product with no uploaded photos falls back to the old presentational
+  // category-swatch behavior unchanged.
+  const variantLabels = useMemo(
+    () => Array.from(new Set(images.map((i) => i.variantLabel).filter((v): v is string => !!v))),
+    [images]
+  );
+  const colorOptions = useMemo(() => (images.length === 0 ? getColorOptions(categoryName) : []), [images, categoryName]);
+
+  const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState(0);
 
-  const related = useMemo(() => {
-    if (!product) return [];
-    return ProductService.getProducts()
-      .filter((p) => p.status === "active" && p.categoryId === product.categoryId && p.id !== product.id)
-      .slice(0, 4);
-  }, [product]);
+  useEffect(() => {
+    setSelectedVariant(variantLabels[0] ?? null);
+  }, [variantLabels]);
+
+  const activeImage = useMemo(() => {
+    if (images.length === 0) return undefined;
+    const pool = selectedVariant ? images.filter((i) => i.variantLabel === selectedVariant) : images;
+    return pool.find((i) => i.isPrimary) ?? pool[0] ?? images.find((i) => i.isPrimary) ?? images[0];
+  }, [images, selectedVariant]);
+
+  const related = useAsyncData(
+    () =>
+      product
+        ? ProductService.getProducts().then((all) =>
+            all.filter((p) => p.status === "active" && p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4)
+          )
+        : Promise.resolve([]),
+    [product?.id],
+    []
+  ).data;
 
   if (Number.isNaN(productId)) notFound();
   if (!product) {
@@ -70,7 +106,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-10 md:grid-cols-2 md:items-start">
         <ParallaxLayer speed={0.08}>
-          <ProductZoomImage categoryName={categoryName} tint={activeColor?.hex} className="aspect-square w-full" />
+          <ProductZoomImage
+            categoryName={categoryName}
+            imageUrl={activeImage?.url}
+            alt={product.name}
+            tint={activeColor?.hex}
+            className="aspect-square w-full"
+          />
         </ParallaxLayer>
 
         <motion.div
@@ -88,7 +130,32 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
 
-          {colorOptions.length > 0 && (
+          {variantLabels.length > 0 && (
+            <div className="mt-6">
+              <p className="text-sm font-medium">
+                Options <span className="font-normal text-muted-foreground">— {selectedVariant}</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {variantLabels.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setSelectedVariant(label)}
+                    className={cn(
+                      "rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+                      selectedVariant === label
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border text-muted-foreground hover:border-primary/40"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {variantLabels.length === 0 && colorOptions.length > 0 && (
             <div className="mt-6">
               <p className="text-sm font-medium">
                 Color <span className="font-normal text-muted-foreground">— {activeColor?.name}</span>

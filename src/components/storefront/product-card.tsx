@@ -44,6 +44,8 @@ export function ProductCard({
       <Link href={`/product/${product.id}`} className="block overflow-hidden">
         <ProductImage
           categoryName={categoryName}
+          imageUrl={product.imageUrl}
+          alt={product.name}
           className="aspect-square w-full rounded-none transition-transform duration-700 ease-out group-hover:scale-105"
         />
       </Link>

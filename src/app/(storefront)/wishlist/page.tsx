@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { Heart } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { CategoryService } from "@/services/category.service";
@@ -9,11 +8,12 @@ import { BranchService } from "@/services/branch.service";
 import { ProductCard } from "@/components/storefront/product-card";
 import { StaggerGroup, StaggerItem } from "@/components/storefront/motion/animated-section";
 import { Button } from "@/components/ui/button";
+import { useAsyncData } from "@/hooks/use-async-data";
 
 export default function WishlistPage() {
   const { wishlist } = useCart();
-  const categories = useMemo(() => CategoryService.getCategories(), []);
-  const branches = useMemo(() => BranchService.getBranches(), []);
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
 
   if (wishlist.length === 0) {
     return (

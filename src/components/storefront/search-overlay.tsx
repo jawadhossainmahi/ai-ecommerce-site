@@ -7,6 +7,7 @@ import { Clock, Search, TrendingUp } from "lucide-react";
 import { ProductService } from "@/services/product.service";
 import { CategoryService } from "@/services/category.service";
 import { ProductImage } from "@/components/storefront/product-image";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
@@ -26,8 +27,12 @@ export function SearchOverlay() {
   });
   const router = useRouter();
 
-  const products = useMemo(() => ProductService.getProducts().filter((p) => p.status === "active"), []);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
+  const { data: products } = useAsyncData(
+    () => ProductService.getProducts().then((all) => all.filter((p) => p.status === "active")),
+    [],
+    []
+  );
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
   const categoryNames = useMemo(() => Array.from(new Set(categories.map((c) => c.name))), [categories]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
@@ -126,6 +131,8 @@ export function SearchOverlay() {
                         <CommandItem key={p.id} value={`product-${p.id}`} onSelect={() => goToProduct(p.id)} className="gap-3">
                           <ProductImage
                             categoryName={categoryById.get(p.categoryId)}
+                            imageUrl={p.imageUrl}
+                            alt={p.name}
                             className="size-9 shrink-0 rounded-lg"
                             iconClassName="size-4"
                           />

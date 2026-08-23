@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { BranchService } from "@/services/branch.service";
@@ -9,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/storefront/product-image";
 import { StaggerGroup, StaggerItem } from "@/components/storefront/motion/animated-section";
 import { CategoryService } from "@/services/category.service";
+import { useAsyncData } from "@/hooks/use-async-data";
 
 export default function CartPage() {
   const { lines, setQty, removeFromCart, cartTotal, cartCount } = useCart();
-  const branches = useMemo(() => BranchService.getBranches(), []);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
 
   const branchId = lines[0]?.product.branchId;
   const branchName = branches.find((b) => b.id === branchId)?.name;
@@ -44,6 +44,8 @@ export default function CartPage() {
           <StaggerItem key={line.product.id} className="flex items-center gap-4 p-4">
             <ProductImage
               categoryName={categories.find((c) => c.id === line.product.categoryId)?.name}
+              imageUrl={line.product.imageUrl}
+              alt={line.product.name}
               className="size-16 shrink-0"
               iconClassName="size-6"
             />

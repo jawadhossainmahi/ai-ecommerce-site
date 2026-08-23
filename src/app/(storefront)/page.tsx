@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { MapPin } from "lucide-react";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductService } from "@/services/product.service";
 import { CategoryService } from "@/services/category.service";
 import { BranchService } from "@/services/branch.service";
@@ -13,8 +14,12 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { StaggerGroup, StaggerItem } from "@/components/storefront/motion/animated-section";
 
 export default function HomePage() {
-  const branches = useMemo(() => BranchService.getBranches().filter((b) => b.status === "active"), []);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
+  const { data: branches } = useAsyncData(
+    () => BranchService.getBranches().then((all) => all.filter((b) => b.status === "active")),
+    [],
+    []
+  );
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
   const categoryNames = useMemo(() => Array.from(new Set(categories.map((c) => c.name))), [categories]);
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -22,7 +27,11 @@ export default function HomePage() {
     return counts;
   }, [categories]);
 
-  const products = useMemo(() => ProductService.getProducts().filter((p) => p.status === "active"), []);
+  const { data: products } = useAsyncData(
+    () => ProductService.getProducts().then((all) => all.filter((p) => p.status === "active")),
+    [],
+    []
+  );
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const branchById = useMemo(() => new Map(branches.map((b) => [b.id, b.name])), [branches]);
 

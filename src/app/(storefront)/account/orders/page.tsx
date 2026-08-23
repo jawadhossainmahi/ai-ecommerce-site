@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { OrderService } from "@/services/order.service";
 import { BranchService } from "@/services/branch.service";
 import { ProductService } from "@/services/product.service";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,21 +19,28 @@ export default function OrderHistoryPage() {
   const { user } = useAuth();
   const router = useRouter();
   const addToCart = useAddToCart();
-  const orders = useMemo(
-    () => (user ? OrderService.getOrdersForCustomer(user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []),
-    [user]
+  const { data: orders } = useAsyncData(
+    () =>
+      user
+        ? OrderService.getOrdersForCustomer(user.id).then((all) =>
+            all.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          )
+        : Promise.resolve([]),
+    [user],
+    []
   );
-  const branches = useMemo(() => BranchService.getBranches(), []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
 
   if (!user) return null;
 
-  function handleReorder(order: Order) {
-    const added = order.items.filter((item) => {
-      const product = ProductService.getProduct(item.productId);
-      if (!product || product.stock <= 0) return false;
+  async function handleReorder(order: Order) {
+    const added: typeof order.items = [];
+    for (const item of order.items) {
+      const product = await ProductService.getProduct(item.productId);
+      if (!product || product.stock <= 0) continue;
       addToCart(product, item.qty);
-      return true;
-    });
+      added.push(item);
+    }
     if (added.length < order.items.length) {
       toast.error("Some items from this order are no longer available and were skipped.");
     }

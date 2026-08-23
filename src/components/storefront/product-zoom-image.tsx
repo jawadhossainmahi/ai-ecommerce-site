@@ -6,16 +6,20 @@ import { ProductImage } from "@/components/storefront/product-image";
 import { cn } from "@/lib/utils";
 
 /**
- * Every seed product ships an empty imageUrl, so this zooms the same icon
- * placeholder ProductImage renders elsewhere — the interaction (cursor-tracked
- * scale) is real and works unchanged once real photography is wired in.
+ * Zooms a real uploaded photo when `imageUrl` is given; otherwise falls back
+ * to the icon placeholder ProductImage renders elsewhere. The interaction
+ * (cursor-tracked scale) is identical either way.
  */
 export function ProductZoomImage({
   categoryName,
+  imageUrl,
+  alt,
   tint,
   className,
 }: {
   categoryName?: string;
+  imageUrl?: string;
+  alt?: string;
   tint?: string;
   className?: string;
 }) {
@@ -52,11 +56,13 @@ export function ProductZoomImage({
       >
         <ProductImage
           categoryName={categoryName}
+          imageUrl={imageUrl}
+          alt={alt}
           className="h-full w-full rounded-none"
           iconClassName="size-24"
           // Tint the tile background, not the icon -- recoloring the icon itself makes
           // light swatches (white, silver) nearly invisible against the light-mode tile.
-          style={tint ? { backgroundColor: `color-mix(in oklch, ${tint} 18%, var(--muted))` } : undefined}
+          style={!imageUrl && tint ? { backgroundColor: `color-mix(in oklch, ${tint} 18%, var(--muted))` } : undefined}
         />
       </div>
 

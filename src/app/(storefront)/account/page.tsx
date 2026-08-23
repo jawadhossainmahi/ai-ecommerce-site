@@ -1,40 +1,55 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/auth-context";
 import { CustomerService } from "@/services/customer.service";
 import { BranchService } from "@/services/branch.service";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import type { Customer } from "@/lib/types";
 
 export default function ProfilePage() {
   const { user } = useAuth();
-  const customer = useMemo(() => (user ? CustomerService.getCustomer(user.id) : undefined), [user]);
-  const branchName = useMemo(
-    () => (customer ? BranchService.getBranch(customer.branchId)?.name : undefined),
-    [customer]
+  const { data: customer } = useAsyncData<Customer | undefined>(
+    () => (user ? CustomerService.getCustomer(user.id) : Promise.resolve(undefined)),
+    [user],
+    undefined
+  );
+  const { data: branchName } = useAsyncData<string | undefined>(
+    () => (customer ? BranchService.getBranch(customer.branchId).then((b) => b?.name) : Promise.resolve(undefined)),
+    [customer],
+    undefined
   );
 
-  const [name, setName] = useState(customer?.name ?? user?.name ?? "");
-  const [email, setEmail] = useState(customer?.email ?? user?.email ?? "");
-  const [phone, setPhone] = useState(customer?.phone ?? "");
-  const [address, setAddress] = useState(customer?.addresses[0] ?? "");
+  const [name, setName] = useState(user?.name ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    if (!customer) return;
+    setName(customer.name);
+    setEmail(customer.email);
+    setPhone(customer.phone);
+    setAddress(customer.addresses[0] ?? "");
+  }, [customer]);
 
   if (!user) return null;
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
       toast.error("Name and email are required.");
       return;
     }
     if (customer) {
-      CustomerService.updateCustomer(customer.id, { name, email, phone, addresses: [address] });
+      await CustomerService.updateCustomer(customer.id, { name, email, phone, addresses: [address] });
     } else {
-      CustomerService.createCustomer({ branchId: user!.branchId ?? 1, name, email, phone, addresses: [address] });
+      await CustomerService.createCustomer({ branchId: user!.branchId ?? 1, name, email, phone, addresses: [address] });
     }
     toast.success("Profile updated.");
   }
