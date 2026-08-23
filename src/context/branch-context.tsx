@@ -21,7 +21,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   const [selectedBranchId, setSelectedBranchIdState] = useState<number | null>(null);
 
   useEffect(() => {
-    setBranches(BranchService.getBranches());
+    BranchService.getBranches().then(setBranches);
   }, []);
 
   useEffect(() => {
