@@ -19,13 +19,14 @@ export interface ParsedIntent {
   wantsAttention: boolean;
 }
 
-export function parseCustomerMessage(message: string): ParsedIntent {
+export async function parseCustomerMessage(message: string): Promise<ParsedIntent> {
   const lower = message.toLowerCase();
 
   const numberMatch = lower.match(/(\d[\d,]*)/);
   const budget = numberMatch ? Number(numberMatch[1].replace(/,/g, "")) : undefined;
 
-  const categoryNames = Array.from(new Set(CategoryService.getCategories().map((c) => c.name)));
+  const categories = await CategoryService.getCategories();
+  const categoryNames = Array.from(new Set(categories.map((c) => c.name)));
   let categoryName = categoryNames.find((name) => lower.includes(name.toLowerCase()));
   if (!categoryName) {
     for (const [name, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
