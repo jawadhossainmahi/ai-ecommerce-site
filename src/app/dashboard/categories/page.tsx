@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { CategoryService } from "@/services/category.service";
 import type { Category } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -39,15 +40,10 @@ export default function CategoriesPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const categories = useMemo(() => CategoryService.getCategories(branchId), [branchId, refreshKey]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: categories, refresh } = useAsyncData(() => CategoryService.getCategories(branchId), [branchId], []);
 
   const formBranchId = branchId ?? (form.branchId ? Number(form.branchId) : undefined);
   const parentOptions = useMemo(
@@ -60,7 +56,7 @@ export default function CategoriesPage() {
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const resolvedBranchId = Number(form.branchId);
     if (!resolvedBranchId) {
@@ -68,7 +64,7 @@ export default function CategoriesPage() {
       return;
     }
 
-    CategoryService.createCategory({
+    await CategoryService.createCategory({
       branchId: resolvedBranchId,
       name: form.name.trim(),
       parentId: form.parentId ? Number(form.parentId) : null,

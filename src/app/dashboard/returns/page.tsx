@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { OrderService } from "@/services/order.service";
 import { CustomerService } from "@/services/customer.service";
 import type { Order } from "@/lib/types";
@@ -19,21 +19,17 @@ export default function ReturnsPage() {
   const { selectedBranchId } = useBranch();
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
 
-  const [refreshKey, setRefreshKey] = useState(0);
-  const customers = useMemo(() => CustomerService.getCustomers(branchId), [branchId]);
-  const orders = useMemo(
-    () => OrderService.getOrders(branchId).filter((o) => o.status === "Completed"),
-    [branchId, refreshKey]
+  const { data: customers } = useAsyncData(() => CustomerService.getCustomers(branchId), [branchId], []);
+  const { data: orders, refresh } = useAsyncData(
+    () => OrderService.getOrders(branchId).then((all) => all.filter((o) => o.status === "Completed")),
+    [branchId],
+    []
   );
 
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
-
-  function handleReturn(order: Order) {
+  async function handleReturn(order: Order) {
     if (!user) return;
     if (!window.confirm(`Process a return for order #${order.id}? Items will be restocked.`)) return;
-    OrderService.updateOrderStatus(order.id, "Returned", user);
+    await OrderService.updateOrderStatus(order.id, "Returned", user);
     toast.success(`Order #${order.id} returned and restocked.`);
     refresh();
   }

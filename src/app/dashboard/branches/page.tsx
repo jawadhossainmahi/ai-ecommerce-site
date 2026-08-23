@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Pencil, Plus } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { BranchService } from "@/services/branch.service";
 import type { Branch, BranchStatus } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -36,16 +37,11 @@ interface FormState {
 const EMPTY_FORM: FormState = { name: "", code: "", status: "active", address: "", phone: "" };
 
 export default function BranchesPage() {
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Branch | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const branches = useMemo(() => BranchService.getBranches(), [refreshKey]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: branches, refresh } = useAsyncData(() => BranchService.getBranches(), [], []);
 
   function openCreate() {
     setEditing(null);
@@ -65,7 +61,7 @@ export default function BranchesPage() {
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const payload = {
       name: form.name.trim(),
@@ -76,10 +72,10 @@ export default function BranchesPage() {
     };
 
     if (editing) {
-      BranchService.updateBranch(editing.id, payload);
+      await BranchService.updateBranch(editing.id, payload);
       toast.success("Branch updated.");
     } else {
-      BranchService.createBranch(payload);
+      await BranchService.createBranch(payload);
       toast.success("Branch created.");
     }
     setOpen(false);

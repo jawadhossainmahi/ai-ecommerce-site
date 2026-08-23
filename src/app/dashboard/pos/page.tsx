@@ -7,6 +7,7 @@ import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { useCart } from "@/context/cart-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductService } from "@/services/product.service";
 import { CustomerService } from "@/services/customer.service";
 import { OrderService } from "@/services/order.service";
@@ -36,8 +37,8 @@ export default function PosPage() {
   const [customerId, setCustomerId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
 
-  const products = useMemo(() => ProductService.getProducts(branchId), [branchId]);
-  const customers = useMemo(() => CustomerService.getCustomers(branchId), [branchId]);
+  const { data: products } = useAsyncData(() => ProductService.getProducts(branchId), [branchId], []);
+  const { data: customers } = useAsyncData(() => CustomerService.getCustomers(branchId), [branchId], []);
   const filtered = useMemo(
     () =>
       products.filter(
@@ -61,7 +62,7 @@ export default function PosPage() {
     );
   }
 
-  function handleCheckout() {
+  async function handleCheckout() {
     if (!user || !branchId) return;
     if (lines.length === 0) {
       toast.error("Cart is empty.");
@@ -71,7 +72,7 @@ export default function PosPage() {
       toast.error("Please select a customer.");
       return;
     }
-    OrderService.createOrder(
+    await OrderService.createOrder(
       {
         branchId,
         customerId: Number(customerId),

@@ -18,10 +18,14 @@ import { effectiveBranchId } from "@/lib/permissions";
 import { ProductService } from "@/services/product.service";
 import { OrderService } from "@/services/order.service";
 import { CustomerService } from "@/services/customer.service";
+import type { Customer, Order, Product } from "@/lib/types";
 
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const { user } = useAuth();
   const { selectedBranchId } = useBranch();
   const router = useRouter();
@@ -37,13 +41,34 @@ export function GlobalSearch() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  if (!user) return null;
-  const branchId = effectiveBranchId(user, selectedBranchId);
-
+  const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const q = query.trim().toLowerCase();
-  const products = q ? ProductService.getProducts(branchId).filter((p) => p.name.toLowerCase().includes(q)).slice(0, 5) : [];
-  const orders = q ? OrderService.getOrders(branchId).filter((o) => String(o.id).includes(q)).slice(0, 5) : [];
-  const customers = q ? CustomerService.getCustomers(branchId).filter((c) => c.name.toLowerCase().includes(q)).slice(0, 5) : [];
+
+  useEffect(() => {
+    if (!user || !q) {
+      setProducts([]);
+      setOrders([]);
+      setCustomers([]);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([
+      ProductService.getProducts(branchId),
+      OrderService.getOrders(branchId),
+      CustomerService.getCustomers(branchId),
+    ]).then(([allProducts, allOrders, allCustomers]) => {
+      if (cancelled) return;
+      setProducts(allProducts.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 5));
+      setOrders(allOrders.filter((o) => String(o.id).includes(q)).slice(0, 5));
+      setCustomers(allCustomers.filter((c) => c.name.toLowerCase().includes(q)).slice(0, 5));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, branchId, q]);
+
+  if (!user) return null;
 
   function go(href: string) {
     setOpen(false);

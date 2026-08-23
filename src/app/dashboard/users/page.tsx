@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useBranch } from "@/context/branch-context";
 import { ROLE_LABELS } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { UserService } from "@/services/user.service";
 import type { Role, User } from "@/lib/types";
+
+type SafeUser = Omit<User, "password">;
 import { PageHeader } from "@/components/dashboard/page-header";
 import { DataTable } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
@@ -38,17 +41,12 @@ const EMPTY_FORM: FormState = { name: "", email: "", password: "demo123", role: 
 
 export default function UsersPage() {
   const { branches } = useBranch();
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<User | null>(null);
+  const [editing, setEditing] = useState<SafeUser | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const users = useMemo(() => UserService.getUsers(), [refreshKey]);
+  const { data: users, refresh } = useAsyncData(() => UserService.getUsers(), [], []);
   const needsBranch = form.role !== "super_admin";
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
 
   function openCreate() {
     setEditing(null);
@@ -56,52 +54,57 @@ export default function UsersPage() {
     setOpen(true);
   }
 
-  function openEdit(user: User) {
+  function openEdit(user: SafeUser) {
     setEditing(user);
     setForm({
       name: user.name,
       email: user.email,
-      password: user.password,
+      password: "",
       role: user.role,
       branchId: user.branchId ? String(user.branchId) : "",
     });
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (needsBranch && !form.branchId) {
       toast.error("Please select a branch for this role.");
       return;
     }
 
-    const payload = {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      password: form.password,
-      role: form.role,
-      branchId: needsBranch ? Number(form.branchId) : null,
-    };
-
     if (editing) {
-      UserService.updateUser(editing.id, payload);
+      const payload: Partial<User> = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        role: form.role,
+        branchId: needsBranch ? Number(form.branchId) : null,
+      };
+      if (form.password.trim()) payload.password = form.password;
+      await UserService.updateUser(editing.id, payload);
       toast.success("User updated.");
     } else {
-      UserService.createUser(payload);
+      await UserService.createUser({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        role: form.role,
+        branchId: needsBranch ? Number(form.branchId) : null,
+      });
       toast.success("User created.");
     }
     setOpen(false);
     refresh();
   }
 
-  function handleDelete(user: User) {
+  async function handleDelete(user: SafeUser) {
     if (!window.confirm(`Remove "${user.name}"? This can't be undone.`)) return;
-    UserService.removeUser(user.id);
+    await UserService.removeUser(user.id);
     toast.success("User removed.");
     refresh();
   }
 
-  const columns: ColumnDef<User>[] = [
+  const columns: ColumnDef<SafeUser>[] = [
     {
       accessorKey: "name",
       header: "Name",
@@ -187,7 +190,8 @@ export default function UsersPage() {
                     id="password"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    required
+                    placeholder={editing ? "Leave blank to keep current password" : undefined}
+                    required={!editing}
                   />
                 </div>
                 <div className="space-y-1.5">

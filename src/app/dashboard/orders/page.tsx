@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { OrderService } from "@/services/order.service";
 import { CustomerService } from "@/services/customer.service";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -32,19 +33,14 @@ export default function OrdersPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [viewing, setViewing] = useState<Order | null>(null);
 
-  const orders = useMemo(() => OrderService.getOrders(branchId), [branchId, refreshKey]);
-  const customers = useMemo(() => CustomerService.getCustomers(branchId), [branchId]);
+  const { data: orders, refresh } = useAsyncData(() => OrderService.getOrders(branchId), [branchId], []);
+  const { data: customers } = useAsyncData(() => CustomerService.getCustomers(branchId), [branchId], []);
 
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
-
-  function handleStatusChange(order: Order, status: OrderStatus) {
+  async function handleStatusChange(order: Order, status: OrderStatus) {
     if (!user) return;
-    OrderService.updateOrderStatus(order.id, status, user);
+    await OrderService.updateOrderStatus(order.id, status, user);
     toast.success(`Order #${order.id} marked ${status.toLowerCase()}.`);
     refresh();
   }

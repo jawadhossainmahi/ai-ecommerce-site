@@ -6,7 +6,8 @@ import { DollarSign, ShoppingCart, Users, Briefcase, AlertTriangle } from "lucid
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId, ROLE_LABELS } from "@/lib/permissions";
-import { AnalyticsService } from "@/services/analytics.service";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { AnalyticsService, EMPTY_ANALYTICS_SUMMARY } from "@/services/analytics.service";
 import { ProductService } from "@/services/product.service";
 import { OrderService } from "@/services/order.service";
 import { CustomerService } from "@/services/customer.service";
@@ -26,17 +27,24 @@ export default function DashboardHomePage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const isAllBranches = user?.role === "super_admin" && !branchId;
 
-  const summary = useMemo(() => AnalyticsService.getSummary(branchId), [branchId]);
-  const lowStock = useMemo(() => ProductService.getLowStock(branchId).slice(0, 5), [branchId]);
-  const recentOrders = useMemo(
-    () =>
-      OrderService.getOrders(branchId)
-        .slice()
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 5),
-    [branchId]
+  const { data: summary } = useAsyncData(() => AnalyticsService.getSummary(branchId), [branchId], EMPTY_ANALYTICS_SUMMARY);
+  const { data: lowStock } = useAsyncData(
+    () => ProductService.getLowStock(branchId).then((products) => products.slice(0, 5)),
+    [branchId],
+    []
   );
-  const customers = useMemo(() => CustomerService.getCustomers(branchId), [branchId]);
+  const { data: recentOrders } = useAsyncData(
+    () =>
+      OrderService.getOrders(branchId).then((orders) =>
+        orders
+          .slice()
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 5)
+      ),
+    [branchId],
+    []
+  );
+  const { data: customers } = useAsyncData(() => CustomerService.getCustomers(branchId), [branchId], []);
 
   if (!user) return null;
 

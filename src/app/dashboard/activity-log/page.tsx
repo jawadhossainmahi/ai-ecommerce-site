@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ActivityLogService } from "@/services/activity-log.service";
 import type { ActivityLog } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -15,7 +15,7 @@ export default function ActivityLogPage() {
   const { selectedBranchId } = useBranch();
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
 
-  const logs = useMemo(() => ActivityLogService.getLogs(branchId), [branchId]);
+  const { data: logs } = useAsyncData(() => ActivityLogService.getLogs(branchId), [branchId], []);
 
   const columns: ColumnDef<ActivityLog>[] = [
     {

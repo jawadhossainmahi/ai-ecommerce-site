@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { PurchaseService } from "@/services/purchase.service";
 import { SupplierService } from "@/services/supplier.service";
 import { ProductService } from "@/services/product.service";
@@ -42,24 +43,19 @@ export default function PurchasesPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [formBranchId, setFormBranchId] = useState("");
   const [supplierId, setSupplierId] = useState("");
   const [rows, setRows] = useState<ItemRow[]>([EMPTY_ROW]);
 
-  const purchases = useMemo(() => PurchaseService.getPurchases(branchId), [branchId, refreshKey]);
+  const { data: purchases, refresh } = useAsyncData(() => PurchaseService.getPurchases(branchId), [branchId], []);
   // Unscoped-by-branchId (page-level) lookup for rendering the table, independent of the
   // create dialog's own branch selection below.
-  const allSuppliers = useMemo(() => SupplierService.getSuppliers(branchId), [branchId, refreshKey]);
+  const { data: allSuppliers } = useAsyncData(() => SupplierService.getSuppliers(branchId), [branchId], []);
 
   const activeBranchId = branchId ?? (formBranchId ? Number(formBranchId) : undefined);
-  const suppliers = useMemo(() => SupplierService.getSuppliers(activeBranchId), [activeBranchId]);
-  const products = useMemo(() => ProductService.getProducts(activeBranchId), [activeBranchId]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: suppliers } = useAsyncData(() => SupplierService.getSuppliers(activeBranchId), [activeBranchId], []);
+  const { data: products } = useAsyncData(() => ProductService.getProducts(activeBranchId), [activeBranchId], []);
 
   function openCreate() {
     setFormBranchId(branchId ? String(branchId) : "");
@@ -72,7 +68,7 @@ export default function PurchasesPage() {
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!user) return;
     const resolvedBranchId = Number(formBranchId);
@@ -96,15 +92,15 @@ export default function PurchasesPage() {
       return;
     }
 
-    PurchaseService.createPurchase({ branchId: resolvedBranchId, supplierId: Number(supplierId), items }, user);
+    await PurchaseService.createPurchase({ branchId: resolvedBranchId, supplierId: Number(supplierId), items }, user);
     toast.success("Purchase order created.");
     setOpen(false);
     refresh();
   }
 
-  function handleReceive(purchase: Purchase) {
+  async function handleReceive(purchase: Purchase) {
     if (!user) return;
-    PurchaseService.receivePurchase(purchase, user);
+    await PurchaseService.receivePurchase(purchase, user);
     toast.success(`Purchase #${purchase.id} received — stock updated.`);
     refresh();
   }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Minus, Plus } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductService } from "@/services/product.service";
 import { CategoryService } from "@/services/category.service";
 import type { Product } from "@/lib/types";
@@ -22,27 +23,22 @@ export default function InventoryPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
-  const products = useMemo(() => ProductService.getProducts(branchId), [branchId, refreshKey]);
-  const categories = useMemo(() => CategoryService.getCategories(branchId), [branchId]);
+  const { data: products, refresh } = useAsyncData(() => ProductService.getProducts(branchId), [branchId], []);
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(branchId), [branchId], []);
 
   const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
   const totalValue = products.reduce((sum, p) => sum + p.stock * p.cost, 0);
   const lowStockCount = products.filter((p) => p.stock <= p.lowStockThreshold).length;
 
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
-
-  function adjust(product: Product, delta: number) {
+  async function adjust(product: Product, delta: number) {
     if (!user) return;
-    ProductService.adjustStock(product.id, delta, user);
+    await ProductService.adjustStock(product.id, delta, user);
     refresh();
   }
 
-  function resetLow(product: Product) {
+  async function resetLow(product: Product) {
     if (!user) return;
-    ProductService.adjustStock(product.id, product.lowStockThreshold + 10 - product.stock, user);
+    await ProductService.adjustStock(product.id, product.lowStockThreshold + 10 - product.stock, user);
     toast.success(`${product.name} restocked.`);
     refresh();
   }

@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { SupplierService } from "@/services/supplier.service";
 import type { Supplier } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -40,29 +41,24 @@ export default function SuppliersPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const suppliers = useMemo(() => SupplierService.getSuppliers(branchId), [branchId, refreshKey]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: suppliers, refresh } = useAsyncData(() => SupplierService.getSuppliers(branchId), [branchId], []);
 
   function openCreate() {
     setForm({ ...EMPTY_FORM, branchId: branchId ? String(branchId) : "" });
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const resolvedBranchId = Number(form.branchId);
     if (!resolvedBranchId) {
       toast.error("Please select a branch.");
       return;
     }
-    SupplierService.createSupplier({
+    await SupplierService.createSupplier({
       branchId: resolvedBranchId,
       name: form.name.trim(),
       contact: form.contact.trim(),
