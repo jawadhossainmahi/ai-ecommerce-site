@@ -9,18 +9,21 @@ export interface StaffWithUser extends Staff {
 }
 
 export const StaffService = {
-  getStaff(branchId?: number): StaffWithUser[] {
-    return StaffRepository.findAll(branchId).map((s) => {
-      const user = UserRepository.findById(s.userId);
-      return {
-        ...s,
-        name: user?.name ?? "Unknown",
-        email: user?.email ?? "",
-        role: user?.role ?? "",
-      };
-    });
+  async getStaff(branchId?: number): Promise<StaffWithUser[]> {
+    const staff = await StaffRepository.findAll(branchId);
+    return Promise.all(
+      staff.map(async (s) => {
+        const user = await UserRepository.findById(s.userId);
+        return {
+          ...s,
+          name: user?.name ?? "Unknown",
+          email: user?.email ?? "",
+          role: user?.role ?? "",
+        };
+      })
+    );
   },
-  updateStaff(id: number, data: Partial<Staff>): Staff | undefined {
+  updateStaff(id: number, data: Partial<Staff>): Promise<Staff | undefined> {
     return StaffRepository.update(id, data);
   },
 };

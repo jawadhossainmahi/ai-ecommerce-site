@@ -4,16 +4,16 @@ import { ActivityLogService } from "@/services/activity-log.service";
 import type { Order, OrderItem, OrderStatus, PaymentMethod, Session } from "@/lib/types";
 
 export const OrderService = {
-  getOrders(branchId?: number): Order[] {
+  getOrders(branchId?: number): Promise<Order[]> {
     return OrderRepository.findAll(branchId);
   },
-  getOrder(id: number): Order | undefined {
+  getOrder(id: number): Promise<Order | undefined> {
     return OrderRepository.findById(id);
   },
-  getOrdersForCustomer(customerId: number): Order[] {
+  getOrdersForCustomer(customerId: number): Promise<Order[]> {
     return OrderRepository.findByCustomer(customerId);
   },
-  createOrder(
+  async createOrder(
     input: {
       branchId: number;
       customerId: number;
@@ -22,9 +22,9 @@ export const OrderService = {
       channel: "pos" | "online";
     },
     actor: Session
-  ): Order {
+  ): Promise<Order> {
     const total = input.items.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const order = OrderRepository.create({
+    const order = await OrderRepository.create({
       branchId: input.branchId,
       customerId: input.customerId,
       items: input.items,
@@ -35,24 +35,23 @@ export const OrderService = {
     });
 
     for (const item of input.items) {
-      ProductRepository.adjustStock(item.productId, -item.qty);
+      await ProductRepository.adjustStock(item.productId, -item.qty);
     }
 
-    ActivityLogService.log(actor, "created order", "order", order.id);
+    await ActivityLogService.log(actor, "created order", "order", order.id);
     return order;
   },
-  updateOrderStatus(id: number, status: OrderStatus, actor: Session): Order | undefined {
-    // Captured before the mutation below: findById/updateStatus return the same
-    // live object reference, so reading previous.status *after* updateStatus would
-    // already reflect the new status and this restock-on-return guard would never fire.
-    const previousStatus = OrderRepository.findById(id)?.status;
-    const order = OrderRepository.updateStatus(id, status);
+  async updateOrderStatus(id: number, status: OrderStatus, actor: Session): Promise<Order | undefined> {
+    // Captured before the mutation below: findById/updateStatus would otherwise
+    // both reflect the new status, and this restock-on-return guard would never fire.
+    const previousStatus = (await OrderRepository.findById(id))?.status;
+    const order = await OrderRepository.updateStatus(id, status);
     if (order && previousStatus && status === "Returned" && previousStatus !== "Returned") {
       for (const item of order.items) {
-        ProductRepository.adjustStock(item.productId, item.qty);
+        await ProductRepository.adjustStock(item.productId, item.qty);
       }
     }
-    if (order) ActivityLogService.log(actor, `set order status to ${status}`, "order", id);
+    if (order) await ActivityLogService.log(actor, `set order status to ${status}`, "order", id);
     return order;
   },
 };

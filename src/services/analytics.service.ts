@@ -25,22 +25,36 @@ export interface AnalyticsSummary {
   revenueTrend: { date: string; revenue: number }[];
 }
 
+export const EMPTY_ANALYTICS_SUMMARY: AnalyticsSummary = {
+  totalRevenue: 0,
+  totalOrders: 0,
+  totalCustomers: 0,
+  totalEmployees: 0,
+  inventoryValue: 0,
+  revenueByBranch: [],
+  ordersByStatus: [],
+  bestSellingBranch: null,
+  topProducts: [],
+  revenueTrend: [],
+};
+
 function completedOrders(orders: Order[]) {
   return orders.filter((o) => o.status !== "Cancelled" && o.status !== "Returned");
 }
 
 export const AnalyticsService = {
-  getSummary(branchId?: number): AnalyticsSummary {
-    const branches = branchId
-      ? BranchRepository.findAll().filter((b) => b.id === branchId)
-      : BranchRepository.findAll();
+  async getSummary(branchId?: number): Promise<AnalyticsSummary> {
+    const [allBranches, allOrdersUnfiltered, products, customers, allEmployees] = await Promise.all([
+      BranchRepository.findAll(),
+      OrderRepository.findAll(branchId),
+      ProductRepository.findAll(branchId),
+      CustomerRepository.findAll(branchId),
+      UserRepository.findAll(branchId),
+    ]);
 
-    const orders = completedOrders(OrderRepository.findAll(branchId));
-    const products = ProductRepository.findAll(branchId);
-    const customers = CustomerRepository.findAll(branchId);
-    const employees = UserRepository.findAll(branchId).filter(
-      (u) => u.role !== "customer" && u.role !== "super_admin"
-    );
+    const branches = branchId ? allBranches.filter((b) => b.id === branchId) : allBranches;
+    const orders = completedOrders(allOrdersUnfiltered);
+    const employees = allEmployees.filter((u) => u.role !== "customer" && u.role !== "super_admin");
 
     const revenueByBranch: BranchRevenue[] = branches.map((b) => {
       const branchOrders = orders.filter((o) => o.branchId === b.id);
@@ -57,7 +71,6 @@ export const AnalyticsService = {
         ? revenueByBranch.reduce((best, curr) => (curr.revenue > best.revenue ? curr : best))
         : null;
 
-    const allOrdersUnfiltered = OrderRepository.findAll(branchId);
     const statusCounts = new Map<string, number>();
     for (const order of allOrdersUnfiltered) {
       statusCounts.set(order.status, (statusCounts.get(order.status) ?? 0) + 1);

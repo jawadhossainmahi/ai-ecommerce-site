@@ -4,26 +4,26 @@ import { ActivityLogService } from "@/services/activity-log.service";
 import type { InventoryTransfer, Session } from "@/lib/types";
 
 export const TransferService = {
-  getTransfers(branchId?: number): InventoryTransfer[] {
+  getTransfers(branchId?: number): Promise<InventoryTransfer[]> {
     return TransferRepository.findAll(branchId);
   },
-  createTransfer(
+  async createTransfer(
     input: { fromBranchId: number; toBranchId: number; productId: number; productName: string; qty: number },
     actor: Session
-  ): InventoryTransfer {
-    const transfer = TransferRepository.create({ ...input, status: "pending", requestedBy: actor.id });
-    ActivityLogService.log(actor, "requested inventory transfer", "transfer", transfer.id);
+  ): Promise<InventoryTransfer> {
+    const transfer = await TransferRepository.create({ ...input, status: "pending", requestedBy: actor.id });
+    await ActivityLogService.log(actor, "requested inventory transfer", "transfer", transfer.id);
     return transfer;
   },
-  completeTransfer(transfer: InventoryTransfer, actor: Session): InventoryTransfer | undefined {
-    ProductRepository.adjustStock(transfer.productId, -transfer.qty);
-    const updated = TransferRepository.updateStatus(transfer.id, "completed");
-    ActivityLogService.log(actor, "completed inventory transfer", "transfer", transfer.id);
+  async completeTransfer(transfer: InventoryTransfer, actor: Session): Promise<InventoryTransfer | undefined> {
+    await ProductRepository.adjustStock(transfer.productId, -transfer.qty);
+    const updated = await TransferRepository.updateStatus(transfer.id, "completed");
+    await ActivityLogService.log(actor, "completed inventory transfer", "transfer", transfer.id);
     return updated;
   },
-  cancelTransfer(id: number, actor: Session): InventoryTransfer | undefined {
-    const updated = TransferRepository.updateStatus(id, "cancelled");
-    ActivityLogService.log(actor, "cancelled inventory transfer", "transfer", id);
+  async cancelTransfer(id: number, actor: Session): Promise<InventoryTransfer | undefined> {
+    const updated = await TransferRepository.updateStatus(id, "cancelled");
+    await ActivityLogService.log(actor, "cancelled inventory transfer", "transfer", id);
     return updated;
   },
 };
