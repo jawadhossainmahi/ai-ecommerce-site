@@ -11,7 +11,7 @@ const SESSION_KEY = "commerceflow_session_v1";
 interface AuthContextValue {
   user: Session | null;
   loading: boolean;
-  login: (email: string, password: string) => { ok: true } | { ok: false; error: string };
+  login: (email: string, password: string) => Promise<{ ok: true } | { ok: false; error: string }>;
   logout: () => void;
 }
 
@@ -34,8 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
-  function login(email: string, password: string) {
-    const account = UserService.authenticate(email, password);
+  async function login(email: string, password: string) {
+    const account = await UserService.authenticate(email, password);
     if (!account) {
       return { ok: false as const, error: "Invalid email or password." };
     }
