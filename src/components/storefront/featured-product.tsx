@@ -43,6 +43,8 @@ export function FeaturedProduct({
       <div className="relative order-1 min-h-64 md:order-2">
         <ProductImage
           categoryName={categoryName}
+          imageUrl={product.imageUrl}
+          alt={product.name}
           className="absolute inset-0 h-full w-full rounded-none"
           iconClassName="size-32"
         />

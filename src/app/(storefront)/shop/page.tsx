@@ -3,6 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { ProductService } from "@/services/product.service";
 import { CategoryService } from "@/services/category.service";
 import { BranchService } from "@/services/branch.service";
@@ -23,10 +24,18 @@ function ShopContent() {
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") ?? "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
 
-  const branches = useMemo(() => BranchService.getBranches().filter((b) => b.status === "active"), []);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
+  const { data: branches } = useAsyncData(
+    () => BranchService.getBranches().then((all) => all.filter((b) => b.status === "active")),
+    [],
+    []
+  );
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
   const categoryNames = useMemo(() => Array.from(new Set(categories.map((c) => c.name))), [categories]);
-  const products = useMemo(() => ProductService.getProducts().filter((p) => p.status === "active"), []);
+  const { data: products } = useAsyncData(
+    () => ProductService.getProducts().then((all) => all.filter((p) => p.status === "active")),
+    [],
+    []
+  );
 
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const branchById = useMemo(() => new Map(branches.map((b) => [b.id, b.name])), [branches]);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckCircle2 } from "lucide-react";
@@ -10,7 +10,8 @@ import { useCart } from "@/context/cart-context";
 import { BranchService } from "@/services/branch.service";
 import { CustomerService } from "@/services/customer.service";
 import { OrderService } from "@/services/order.service";
-import type { Order, PaymentMethod, Session } from "@/lib/types";
+import { useAsyncData } from "@/hooks/use-async-data";
+import type { Customer, Order, PaymentMethod, Session } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,19 +29,20 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { lines, cartTotal, clearCart } = useCart();
-  const branches = useMemo(() => BranchService.getBranches(), []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
   const branchId = lines[0]?.product.branchId;
   const branchName = branches.find((b) => b.id === branchId)?.name;
 
-  const existingCustomer = useMemo(
-    () => (user && user.role === "customer" ? CustomerService.getCustomer(user.id) : undefined),
-    [user]
+  const { data: existingCustomer } = useAsyncData<Customer | undefined>(
+    () => (user && user.role === "customer" ? CustomerService.getCustomer(user.id) : Promise.resolve(undefined)),
+    [user],
+    undefined
   );
 
-  const [name, setName] = useState(existingCustomer?.name ?? user?.name ?? "");
-  const [email, setEmail] = useState(existingCustomer?.email ?? user?.email ?? "");
-  const [phone, setPhone] = useState(existingCustomer?.phone ?? "");
-  const [address, setAddress] = useState(existingCustomer?.addresses[0] ?? "");
+  const [name, setName] = useState(user?.name ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("online");
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
 
@@ -49,6 +51,14 @@ export default function CheckoutPage() {
       router.replace("/cart");
     }
   }, [lines.length, placedOrder, router]);
+
+  useEffect(() => {
+    if (!existingCustomer) return;
+    setName(existingCustomer.name);
+    setEmail(existingCustomer.email);
+    setPhone(existingCustomer.phone);
+    setAddress(existingCustomer.addresses[0] ?? "");
+  }, [existingCustomer]);
 
   if (placedOrder) {
     return (
@@ -70,7 +80,7 @@ export default function CheckoutPage() {
 
   if (lines.length === 0 || !branchId) return null;
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !phone.trim() || !address.trim()) {
       toast.error("Please fill in every field.");
@@ -82,14 +92,15 @@ export default function CheckoutPage() {
 
     if (user && user.role === "customer") {
       if (existingCustomer) {
-        CustomerService.updateCustomer(existingCustomer.id, { name, email, phone, addresses: [address] });
+        await CustomerService.updateCustomer(existingCustomer.id, { name, email, phone, addresses: [address] });
         customerId = existingCustomer.id;
       } else {
-        customerId = CustomerService.createCustomer({ branchId: branchId!, name, email, phone, addresses: [address] }).id;
+        const created = await CustomerService.createCustomer({ branchId: branchId!, name, email, phone, addresses: [address] });
+        customerId = created.id;
       }
       actor = user;
     } else {
-      const customer = CustomerService.createCustomer({
+      const customer = await CustomerService.createCustomer({
         branchId: branchId!,
         name,
         email,
@@ -100,7 +111,7 @@ export default function CheckoutPage() {
       actor = { id: customer.id, name: customer.name, email: customer.email, role: "customer", branchId: customer.branchId };
     }
 
-    const order = OrderService.createOrder(
+    const order = await OrderService.createOrder(
       {
         branchId: branchId!,
         customerId,

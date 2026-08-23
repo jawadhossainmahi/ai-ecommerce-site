@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,12 +10,13 @@ import { CategoryService } from "@/services/category.service";
 import { ProductImage } from "@/components/storefront/product-image";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAsyncData } from "@/hooks/use-async-data";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
   const { lines, setQty, removeFromCart, cartTotal, cartCount } = useCart();
-  const branches = useMemo(() => BranchService.getBranches(), []);
-  const categories = useMemo(() => CategoryService.getCategories(), []);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
+  const { data: categories } = useAsyncData(() => CategoryService.getCategories(), [], []);
   const branchName = branches.find((b) => b.id === lines[0]?.product.branchId)?.name;
 
   return (
@@ -59,6 +60,8 @@ export function CartDrawer() {
                   >
                     <ProductImage
                       categoryName={categories.find((c) => c.id === line.product.categoryId)?.name}
+                      imageUrl={line.product.imageUrl}
+                      alt={line.product.name}
                       className="size-16 shrink-0"
                       iconClassName="size-6"
                     />

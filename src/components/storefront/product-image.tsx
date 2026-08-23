@@ -2,19 +2,30 @@ import type { CSSProperties } from "react";
 import { getCategoryIcon } from "@/lib/category-visuals";
 import { cn } from "@/lib/utils";
 
-/** No seed product ships an imageUrl, so every listing renders this icon tile instead. */
+/** Renders a real uploaded photo when `imageUrl` is given; otherwise falls back to this icon tile. */
 export function ProductImage({
   categoryName,
+  imageUrl,
+  alt,
   className,
   iconClassName,
   style,
 }: {
   categoryName?: string;
+  imageUrl?: string;
+  alt?: string;
   className?: string;
   iconClassName?: string;
   /** Overrides the icon/tint color (e.g. a selected color swatch) — inline so it beats the text-muted-foreground class. */
   style?: CSSProperties;
 }) {
+  if (imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={imageUrl} alt={alt ?? categoryName ?? "Product"} className={cn("object-cover", className)} />
+    );
+  }
+
   const Icon = getCategoryIcon(categoryName);
   return (
     <div
