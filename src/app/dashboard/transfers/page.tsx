@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { TransferService } from "@/services/transfer.service";
 import { ProductService } from "@/services/product.service";
 import type { InventoryTransfer } from "@/lib/types";
@@ -41,26 +42,22 @@ export default function TransfersPage() {
   const { selectedBranchId, branches } = useBranch();
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  const transfers = useMemo(() => TransferService.getTransfers(branchId), [branchId, refreshKey]);
-  const fromProducts = useMemo(
-    () => (form.fromBranchId ? ProductService.getProducts(Number(form.fromBranchId)) : []),
-    [form.fromBranchId]
+  const { data: transfers, refresh } = useAsyncData(() => TransferService.getTransfers(branchId), [branchId], []);
+  const { data: fromProducts } = useAsyncData(
+    () => (form.fromBranchId ? ProductService.getProducts(Number(form.fromBranchId)) : Promise.resolve([])),
+    [form.fromBranchId],
+    []
   );
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
 
   function openCreate() {
     setForm({ ...EMPTY_FORM, fromBranchId: branchId ? String(branchId) : "" });
     setOpen(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!user) return;
     const fromBranchId = Number(form.fromBranchId);
@@ -74,7 +71,7 @@ export default function TransfersPage() {
       return;
     }
     const product = fromProducts.find((p) => p.id === Number(form.productId));
-    TransferService.createTransfer(
+    await TransferService.createTransfer(
       {
         fromBranchId,
         toBranchId,
@@ -89,16 +86,16 @@ export default function TransfersPage() {
     refresh();
   }
 
-  function handleComplete(transfer: InventoryTransfer) {
+  async function handleComplete(transfer: InventoryTransfer) {
     if (!user) return;
-    TransferService.completeTransfer(transfer, user);
+    await TransferService.completeTransfer(transfer, user);
     toast.success(`Transfer #${transfer.id} completed.`);
     refresh();
   }
 
-  function handleCancel(transfer: InventoryTransfer) {
+  async function handleCancel(transfer: InventoryTransfer) {
     if (!user) return;
-    TransferService.cancelTransfer(transfer.id, user);
+    await TransferService.cancelTransfer(transfer.id, user);
     toast.success(`Transfer #${transfer.id} cancelled.`);
     refresh();
   }

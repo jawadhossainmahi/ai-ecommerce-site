@@ -7,6 +7,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId, ROLE_LABELS } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { StaffService, type StaffWithUser } from "@/services/staff.service";
 import type { Staff } from "@/lib/types";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -40,25 +41,20 @@ export default function StaffPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const showBranchColumn = user?.role === "super_admin" && !branchId;
 
-  const [refreshKey, setRefreshKey] = useState(0);
   const [editing, setEditing] = useState<StaffWithUser | null>(null);
   const [form, setForm] = useState<FormState>({ position: "", shift: "", status: "active" });
 
-  const staff = useMemo(() => StaffService.getStaff(branchId), [branchId, refreshKey]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
+  const { data: staff, refresh } = useAsyncData(() => StaffService.getStaff(branchId), [branchId], []);
 
   function openEdit(record: StaffWithUser) {
     setEditing(record);
     setForm({ position: record.position, shift: record.shift, status: record.status });
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!editing) return;
-    StaffService.updateStaff(editing.id, {
+    await StaffService.updateStaff(editing.id, {
       position: form.position.trim(),
       shift: form.shift.trim(),
       status: form.status,

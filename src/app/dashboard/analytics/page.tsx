@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
 import { DollarSign, Package, ShoppingCart, Users, Warehouse } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
-import { AnalyticsService } from "@/services/analytics.service";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { AnalyticsService, EMPTY_ANALYTICS_SUMMARY } from "@/services/analytics.service";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { RevenueByBranchChart } from "@/components/dashboard/charts/revenue-by-branch-chart";
@@ -20,7 +20,7 @@ export default function AnalyticsPage() {
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
   const isAllBranches = user?.role === "super_admin" && !branchId;
 
-  const summary = useMemo(() => AnalyticsService.getSummary(branchId), [branchId]);
+  const { data: summary } = useAsyncData(() => AnalyticsService.getSummary(branchId), [branchId], EMPTY_ANALYTICS_SUMMARY);
 
   if (!user) return null;
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { AssistantReportService } from "@/services/assistant-report.service";
 import { BranchService } from "@/services/branch.service";
 import type { AssistantReport } from "@/lib/types";
@@ -19,14 +19,13 @@ export default function AssistantReportsPage() {
   const { selectedBranchId } = useBranch();
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
 
-  const [refreshKey, setRefreshKey] = useState(0);
-  const branches = useMemo(() => BranchService.getBranches(), []);
-  const reports = useMemo(() => AssistantReportService.getReports(branchId), [branchId, refreshKey]);
+  const { data: branches } = useAsyncData(() => BranchService.getBranches(), [], []);
+  const { data: reports, refresh } = useAsyncData(() => AssistantReportService.getReports(branchId), [branchId], []);
 
-  function handleResolve(report: AssistantReport) {
-    AssistantReportService.resolveReport(report.id);
+  async function handleResolve(report: AssistantReport) {
+    await AssistantReportService.resolveReport(report.id);
     toast.success("Marked as resolved.");
-    setRefreshKey((k) => k + 1);
+    refresh();
   }
 
   const columns: ColumnDef<AssistantReport>[] = [

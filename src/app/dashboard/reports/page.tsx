@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
 import { Download, Printer } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useBranch } from "@/context/branch-context";
 import { effectiveBranchId } from "@/lib/permissions";
-import { AnalyticsService } from "@/services/analytics.service";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { AnalyticsService, EMPTY_ANALYTICS_SUMMARY } from "@/services/analytics.service";
 import { OrderService } from "@/services/order.service";
 import { CustomerService } from "@/services/customer.service";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -31,9 +31,9 @@ export default function ReportsPage() {
   const { selectedBranchId, branches } = useBranch();
   const branchId = user ? effectiveBranchId(user, selectedBranchId) : undefined;
 
-  const summary = useMemo(() => AnalyticsService.getSummary(branchId), [branchId]);
-  const orders = useMemo(() => OrderService.getOrders(branchId), [branchId]);
-  const customers = useMemo(() => CustomerService.getCustomers(branchId), [branchId]);
+  const { data: summary } = useAsyncData(() => AnalyticsService.getSummary(branchId), [branchId], EMPTY_ANALYTICS_SUMMARY);
+  const { data: orders } = useAsyncData(() => OrderService.getOrders(branchId), [branchId], []);
+  const { data: customers } = useAsyncData(() => CustomerService.getCustomers(branchId), [branchId], []);
 
   function exportOrdersCsv() {
     const rows: (string | number)[][] = [
