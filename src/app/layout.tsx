@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   description: "A multi-tenant, multi-branch retail ERP and storefront platform.",
 };
 
+
 export default function RootLayout({
   children,
 }: Readonly<{
